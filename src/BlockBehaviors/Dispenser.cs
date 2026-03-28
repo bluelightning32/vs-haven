@@ -222,7 +222,9 @@ public class Dispenser : BlockBehaviorHarvestable, IBlockBreaking {
   }
 
   public override void OnBlockBroken(IWorldAccessor world, BlockPos pos,
-                                     IPlayer player, ref EnumHandling handled) {
+                                     IPlayer player,
+                                     float dropQuantityMultiplier,
+                                     ref EnumHandling handled) {
     if (player.WorldData.CurrentGameMode == EnumGameMode.Creative) {
       // Fall though to the default block behavior to let the player actually
       // break the block instead of harvesting it.

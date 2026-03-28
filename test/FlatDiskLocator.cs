@@ -70,7 +70,7 @@ public class FlatDiskLocator {
 
     Assert.AreNotEqual(new Vec2i(center, center), locator.Center2D);
     Assert.IsLessThan(1.5 * GlobalConstants.ChunkSize,
-                      locator.Center2D.ManhattenDistance(center, center));
+                      locator.Center2D.ManhattanDistance(center, center));
     BlockPos found = locator.Center;
 
     // Calling Generate an extra time should not change the result.
@@ -110,7 +110,7 @@ public class FlatDiskLocator {
 
     Assert.AreNotEqual(new Vec2i(center, center), locator.Center2D);
     Assert.IsLessThan(3 * GlobalConstants.ChunkSize,
-                      locator.Center2D.ManhattenDistance(center, center));
+                      locator.Center2D.ManhattanDistance(center, center));
     BlockPos found = locator.Center;
 
     // Calling Generate an extra time should not change the result.

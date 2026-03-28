@@ -22,10 +22,10 @@ public class SafeZone : EntityBehavior {
 
   public override void OnGameTick(float deltaTime) {
     base.OnGameTick(deltaTime);
-    int curX = (int)entity.ServerPos.X;
-    int curY = (int)entity.ServerPos.Y;
-    int curZ = (int)entity.ServerPos.Z;
-    int curDim = entity.ServerPos.Dimension;
+    int curX = (int)entity.Pos.X;
+    int curY = (int)entity.Pos.Y;
+    int curZ = (int)entity.Pos.Z;
+    int curDim = entity.Pos.Dimension;
     if (lastUpdate.X == curX && lastUpdate.Y == curY && lastUpdate.Z == curZ &&
         lastUpdate.dimension == curDim) {
       // The entity is still at the same position. Do not update the stats.

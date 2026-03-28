@@ -172,7 +172,7 @@ public class SchematicPlacer {
       Assert.AreNotEqual(pos, pos2);
       Assert.IsTrue(pos.X != pos2.X || pos.Z != pos2.Z);
       Assert.IsLessThan(GlobalConstants.ChunkSize * 2,
-                        pos2.ManhattenDistance(pos));
+                        pos2.ManhattanDistance(pos));
       Assert.AreEqual(placer, placer2);
       return LocationResult.Accepted;
     }
@@ -211,7 +211,7 @@ public class SchematicPlacer {
       if (finalizeLocationCalls == 2) {
         Assert.AreNotEqual(pos, pos2);
         Assert.IsLessThan(GlobalConstants.ChunkSize * 2,
-                          pos2.ManhattenDistance(pos));
+                          pos2.ManhattanDistance(pos));
         return LocationResult.Accepted;
       }
       return LocationResult.Rejected;
