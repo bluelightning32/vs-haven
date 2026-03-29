@@ -3,8 +3,7 @@
     // Do not treat berry bushes as solid ground. Avoid clearing them from the resource zone in order to let the zone look more natural.
     include: {
       "haven:berrybush-*-free" : 1,
-      "*:smallberrybush-*" : 1,
-      "*:bigberrybush-*" : 1
+      "*:fruitingbush-*" : 1,
     }
   }
 }
