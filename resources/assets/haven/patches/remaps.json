@@ -1,0 +1,14 @@
+[
+  {
+    "op": "add",
+    "path": "/haven:v1.22.0-rc.6",
+    "value": [
+      "/bir remap haven:berrybush-blueberry-free haven:berrybush-blueberry force",
+      "/bir remap haven:berrybush-cranberry-free haven:berrybush-cranberry force",
+      "/bir remap haven:berrybush-redcurrant-free haven:berrybush-redcurrant force",
+      "/bir remap haven:berrybush-blackcurrant-free haven:berrybush-blackcurrant force",
+      "/bir remap haven:berrybush-whitecurrant-free haven:berrybush-whitecurrant force",
+    ],
+    "file": "game:config/remaps.json"
+  }
+]
