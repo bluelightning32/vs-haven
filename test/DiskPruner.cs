@@ -1,3 +1,5 @@
+using Haven.BlockEntityBehaviors;
+
 using PrefixClassName.MsTest;
 
 using Vintagestory.API.Common;
@@ -300,7 +302,8 @@ public class DiskPruner {
   [TestMethod]
   public void RaiseBlockEntity() {
     Block cranberryDispenser = Framework.Api.World.GetBlock(
-        new AssetLocation("haven:berrybush-cranberry"));
+        new AssetLocation("haven:berrybush-cranberry-free"));
+    Assert.IsNotNull(cranberryDispenser);
     Block granite =
         Framework.Api.World.GetBlock(new AssetLocation("game:rock-granite"));
 
@@ -329,7 +332,8 @@ public class DiskPruner {
     BlockEntityBehaviors.Dispenser dispenser =
         cranberryDispenser.GetBEBehavior<BlockEntityBehaviors.Dispenser>(
             new BlockPos(0, 1, 0, Dimensions.NormalWorld));
-    dispenser.SetRenewalHours("fake", 130);
+    dispenser.SetRenewalTime("fake",
+                             new RenewalTime() { Start = 120, Ready = 130 });
 
     Real.DiskPruner pruner = new(Framework.Api.World, loader, terrain,
                                  pruneConfig, new Vec2i(0, 0), 0);
@@ -349,7 +353,8 @@ public class DiskPruner {
     dispenser =
         cranberryDispenser.GetBEBehavior<BlockEntityBehaviors.Dispenser>(
             new BlockPos(0, 3, 0, Dimensions.NormalWorld));
-    Assert.AreEqual(130, dispenser.GetRenewalHours("fake"));
+    Assert.AreEqual(new RenewalTime() { Start = 120, Ready = 130 },
+                    dispenser.GetRenewalTime("fake"));
   }
 
   [TestMethod]

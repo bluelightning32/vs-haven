@@ -37,9 +37,14 @@
             }
           ]        
         },
-        harvestedShape: {
-          base: "block/ashes",
-        }
+        harvestStateShapes: [
+          {
+            endRipe: 1.0,
+            shape: {
+              base: "block/ashes",
+            }
+          }
+        ]
       }
     }
   ],

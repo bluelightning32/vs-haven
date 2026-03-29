@@ -31,80 +31,85 @@
               }
             },
           ],
-          harvestedShape : {
-            base: "game:block/plant/leaves/normal",
-            overlays: [
-              {
-                base: "game:block/plant/leaves/normal-lod0",
+          harvestStateShapes: [
+            {
+              endRipe: 1.0,
+              shape: {
+                base: "game:block/plant/leaves/normal",
+                overlays: [
+                  {
+                    base: "game:block/plant/leaves/normal-lod0",
+                    rotateY: 10,
+                  },
+                ],
                 rotateY: 10,
-              },
-            ],
-            rotateY: 10,
-            alternates: [
-              {
-                rotateY: 61,
-                overlays: [
+                alternates: [
                   {
-                    base: "game:block/plant/leaves/normal-lod0",
                     rotateY: 61,
+                    overlays: [
+                      {
+                        base: "game:block/plant/leaves/normal-lod0",
+                        rotateY: 61,
+                      },
+                    ],
                   },
-                ],
-              },
-              {
-                rotateY: 113,
-                overlays: [
                   {
-                    base: "game:block/plant/leaves/normal-lod0",
                     rotateY: 113,
+                    overlays: [
+                      {
+                        base: "game:block/plant/leaves/normal-lod0",
+                        rotateY: 113,
+                      },
+                    ],
                   },
-                ],
-              },
-              {
-                rotateY: 164,
-                overlays: [
                   {
-                    base: "game:block/plant/leaves/normal-lod0",
                     rotateY: 164,
+                    overlays: [
+                      {
+                        base: "game:block/plant/leaves/normal-lod0",
+                        rotateY: 164,
+                      },
+                    ],
                   },
-                ],
-              },
-              {
-                rotateY: 216,
-                overlays: [
                   {
-                    base: "game:block/plant/leaves/normal-lod0",
                     rotateY: 216,
+                    overlays: [
+                      {
+                        base: "game:block/plant/leaves/normal-lod0",
+                        rotateY: 216,
+                      },
+                    ],
                   },
-                ],
-              },
-              {
-                rotateY: 267,
-                overlays: [
                   {
-                    base: "game:block/plant/leaves/normal-lod0",
                     rotateY: 267,
+                    overlays: [
+                      {
+                        base: "game:block/plant/leaves/normal-lod0",
+                        rotateY: 267,
+                      },
+                    ],
                   },
-                ],
-              },
-              {
-                rotateY: 319,
-                overlays: [
                   {
-                    base: "game:block/plant/leaves/normal-lod0",
                     rotateY: 319,
-                  },
-                ],
-              }
-            ]
-          },
-          harvestedTextures: {
-            smallleavesByType: {
-              "*-larch": { base: "game:block/plant/leaves/small/pine*" },
-              "*-redwood": { base: "game:block/plant/leaves/small/pine*" },
-              "*-crimsonkingmaple": { base: "game:block/plant/leaves/small/maple*" },
-              "*": { base: "game:block/plant/leaves/small/{wood}*" },
+                    overlays: [
+                      {
+                        base: "game:block/plant/leaves/normal-lod0",
+                        rotateY: 319,
+                      },
+                    ],
+                  }
+                ]
+              },
+              textures: {
+                smallleavesByType: {
+                  "*-larch": { base: "game:block/plant/leaves/small/pine*" },
+                  "*-redwood": { base: "game:block/plant/leaves/small/pine*" },
+                  "*-crimsonkingmaple": { base: "game:block/plant/leaves/small/maple*" },
+                  "*": { base: "game:block/plant/leaves/small/{wood}*" },
+                }
+              },
             }
-          },
+          ],
         }
       }
     ]

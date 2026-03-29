@@ -2,9 +2,10 @@
   code: "berrybush",
   class: "Delegate",
   entityclass: "Generic",
-  inheritFrom: "game:blocktypes/plant/smallberrybush.json",
+  inheritFrom: "game:blocktypes/plant/fruitingbush.json",
   variantgroups: [
-    { code: "type", states: ["blueberry", "cranberry", "redcurrant", "blackcurrant", "whitecurrant"] },
+    { code: "type", states: ["beautyberry", "blueberry", "cranberry", "blackcurrant", "redcurrant", "whitecurrant", "strawberry"] },
+    { code: "cover", states: ["free"] },
   ],
   behaviors: [
     {
@@ -12,10 +13,60 @@
       properties: {
         harvestTime: 0.6, 
         harvestedStack: { type: "item", code: "game:fruit-{type}", quantity: { avg: 4.4 } },
-        harvestedShape: {
-          base: "game:block/plant/berrybush/small*",
-          selectiveElements: ["branchesN", "branchesS", "Leaves", "Largeleaves/*"]
-        }
+        harvestStateShapes: [
+          // Each of these states implicitly has an endRipe of infinity. So put the most restrictive entry first.
+          {
+            minRipe: 1.0,
+            texturesAttribute: "textureMapping",
+            texturesDefaultDomain: "game",
+            textureReplaceStrings: {
+              "healthstate": "healthy",
+              "berrystage": "ripe"
+            },
+            clearSelectiveElements: true,
+            // For shape elements that do not set a color map, default to the empty color map. For shape elements that do set a color map, override it with the block's default color map.
+            defaultToBlockColorMaps: false,
+            overrideShapeColorMaps: true,
+          },
+          {
+            minRipe: 0.66,
+            texturesAttribute: "textureMapping",
+            texturesDefaultDomain: "game",
+            textureReplaceStrings: {
+              "healthstate": "healthy",
+              "berrystage": "unripe"
+            },
+            clearSelectiveElements: true,
+            defaultToBlockColorMaps: false,
+            overrideShapeColorMaps: true,
+          },
+          {
+            minRipe: 0.33,
+            texturesAttribute: "textureMapping",
+            texturesDefaultDomain: "game",
+            textureReplaceStrings: {
+              "healthstate": "healthy",
+              "berrystage": "flowering"
+            },
+            clearSelectiveElements: true,
+            defaultToBlockColorMaps: false,
+            overrideShapeColorMaps: true,
+          },
+          {
+            minRipe: 0.0,
+            texturesAttribute: "textureMapping",
+            texturesDefaultDomain: "game",
+            textureReplaceStrings: {
+              "healthstate": "healthy",
+            },
+            ignoreElements: [
+              "Berries/*"
+            ],
+            clearSelectiveElements: true,
+            defaultToBlockColorMaps: false,
+            overrideShapeColorMaps: true,
+          },
+        ]
       }
     }
   ],
@@ -25,13 +76,21 @@
   replaceable: 400,
   creativeinventory: { "general": ["*"] },
   shapeByType: {
-    "*": { base: "game:block/plant/berrybush/small*" },
+    "*-cranberry-*": {
+      base: "game:block/plant/berrybush/berrybush-small*",
+    },
+    "*-strawberry-*": {
+      base: "game:block/plant/berrybush/berrybush-small*",
+    },
+    "*-beautyberry-*": {
+      base: "game:block/plant/berrybush/berrybush-large*",
+    },
+    "*": {
+      base: "game:block/plant/berrybush/berrybush-medium*",
+    }
   },
   textures: {
-    "leavessmall": { base: "game:block/plant/berrybush/small/leaves/{type}*" },
-    "leaveslarge": { base: "game:block/plant/berrybush/large/leaves/{type}" },
-    "flowerberrysmall": { base: "game:block/plant/berrybush/small/fruit/{type}*" },
-    "flowerberrylarge": { base: "game:block/plant/berrybush/large/fruit/{type}" },
+    "particle": { base: "game:block/plant/berrybush/{type}/leaves/leavescenter1" },
   },
   sounds: {
     place: "game:block/plant",
@@ -41,7 +100,7 @@
   },
   dropsByType: {
     "*": [
-      { type: "block", code: "berrybush-{type}", quantity: { avg: 1 }  }
+      { type: "block", code: "berrybush-{type}-{cover}", quantity: { avg: 1 }  }
     ]
   },
 }

@@ -24,20 +24,25 @@
           "*-coopersreed-*": { type: "item", code: "game:cattailtops" },
           "*-papyrus-*": { type: "item", code: "game:papyrustops" },
         },
-        harvestedShape: {
-          baseByType: {
-            "*-coopersreed-*": "game:block/plant/reedpapyrus/coopersreed-harvested*",
-            "*-papyrus-*": "game:block/plant/reedpapyrus/papyrus-harvested",
-          },
-          overlaysByType: {
-            "*-coopersreed-*": [
-              {
-                base: "game:block/plant/reedpapyrus/coopersreed-lod2-harvested",
-                rotateY: 10,
+        harvestStateShapes: [
+          {
+            endRipe: 1.0,
+            shape: {
+              baseByType: {
+                "*-coopersreed-*": "game:block/plant/reedpapyrus/coopersreed-harvested*",
+                "*-papyrus-*": "game:block/plant/reedpapyrus/papyrus-harvested",
               },
-            ],
+              overlaysByType: {
+                "*-coopersreed-*": [
+                  {
+                    base: "game:block/plant/reedpapyrus/coopersreed-lod2-harvested",
+                    rotateY: 10,
+                  },
+                ],
+              }
+            }
           }
-        },
+        ]
       }
     }
   ],

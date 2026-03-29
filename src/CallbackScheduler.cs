@@ -23,6 +23,9 @@ public class CallbackScheduler : IDisposable {
   }
 
   public void Schedule(double when, Action<double> action) {
+    if (when == float.PositiveInfinity) {
+      return;
+    }
     _schedule.Add(new(when, action));
     MaybeStartTickListener();
   }

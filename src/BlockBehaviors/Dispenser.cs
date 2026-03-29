@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+using Haven.BlockEntityBehaviors;
+
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
@@ -22,9 +24,7 @@ public class Dispenser : BlockBehaviorHarvestable, IBlockBreaking {
   // BlockBehaviorHarvestable.harvestTime is private.
   private float _harvestTime;
   private NatFloat _renewalHours;
-  private CompositeShape _harvestedShape = null;
-  private MeshData[] _harvestedMeshes = null;
-  private Dictionary<string, CompositeTexture> _harvestedTextures = null;
+  private HarvestStateShape[] _harvestStateShapes = null;
 
   public Dispenser(Block block) : base(block) {}
 
@@ -42,11 +42,9 @@ public class Dispenser : BlockBehaviorHarvestable, IBlockBreaking {
     }
     _renewalHours =
         properties["renewalHours"].AsObject(NatFloat.createGauss(12, 1));
-    _harvestedShape = properties["harvestedShape"].AsObject<CompositeShape>(
-        null, block.Code.Domain);
-    _harvestedTextures = properties["harvestedTextures"]
-                             .AsObject<Dictionary<string, CompositeTexture>>(
-                                 null, block.Code.Domain);
+    _harvestStateShapes =
+        properties["harvestStateShapes"].AsArray<HarvestStateShape>(
+            Array.Empty<HarvestStateShape>(), block.Code.Domain);
   }
 
   public override void OnLoaded(ICoreAPI api) {
@@ -66,36 +64,10 @@ public class Dispenser : BlockBehaviorHarvestable, IBlockBreaking {
     harvestedStacks.Foreach(
         harvestedStack => harvestedStack?.Resolve(
             api.World, "harvestedStack of block ", block.Code));
-    if (api is ICoreClientAPI capi && _harvestedShape != null) {
-      List<MeshData> meshes = new();
-      _harvestedShape.LoadAlternates(capi.Assets, capi.Logger);
-      byte climateColorMapIndex = 0;
-      if (block.ClimateColorMapResolved != null) {
-        climateColorMapIndex =
-            (byte)(block.ClimateColorMapResolved.RectIndex + 1);
+    if (api is ICoreClientAPI capi) {
+      foreach (HarvestStateShape shape in _harvestStateShapes) {
+        shape.Resolve(capi, block);
       }
-      byte seasonColorMapIndex = 0;
-      if (block.SeasonColorMapResolved != null) {
-        seasonColorMapIndex =
-            (byte)(block.SeasonColorMapResolved.RectIndex + 1);
-      }
-      capi.Tesselator.TesselateShape(
-          "Dispenser", block.Code, _harvestedShape, out MeshData mesh,
-          new OverlayTextureSource(capi, block.Code, _harvestedTextures,
-                                   capi.Tesselator.GetTextureSource(block)),
-          0, climateColorMapIndex, seasonColorMapIndex);
-      meshes.Add(mesh);
-      if (_harvestedShape.Alternates != null) {
-        foreach (CompositeShape shape in _harvestedShape.Alternates) {
-          capi.Tesselator.TesselateShape(
-              "Dispenser", block.Code, shape, out mesh,
-              new OverlayTextureSource(capi, block.Code, _harvestedTextures,
-                                       capi.Tesselator.GetTextureSource(block)),
-              0, climateColorMapIndex, seasonColorMapIndex);
-          meshes.Add(mesh);
-        }
-      }
-      _harvestedMeshes = meshes.ToArray();
     }
   }
 
@@ -138,7 +110,7 @@ public class Dispenser : BlockBehaviorHarvestable, IBlockBreaking {
       world.Logger.Error(
           "Cannot find Dispenser block entity behavior on {0} at {1}",
           block.Code, pos);
-    } else if (be.GetRenewalHours(byPlayer.PlayerUID) > now) {
+    } else if (be.GetRenewalTime(byPlayer.PlayerUID).Ready > now) {
       return true;
     }
     return false;
@@ -174,7 +146,7 @@ public class Dispenser : BlockBehaviorHarvestable, IBlockBreaking {
       world.Logger.Error(
           "Cannot find Dispenser block entity behavior on {0} at {1}",
           block.Code, pos);
-    } else if (be.GetRenewalHours(byPlayer.PlayerUID) > now) {
+    } else if (be.GetRenewalTime(byPlayer.PlayerUID).Ready > now) {
       return;
     }
 
@@ -196,7 +168,9 @@ public class Dispenser : BlockBehaviorHarvestable, IBlockBreaking {
     double nextRenewal = _renewalHours.nextFloat();
     world.Logger.Audit("Next renewal of {0} at {1} in {2} game hours",
                        block.Code, pos, nextRenewal);
-    be?.SetRenewalHours(byPlayer.PlayerUID, now + nextRenewal);
+    be?.SetRenewalTime(
+        byPlayer.PlayerUID,
+        new RenewalTime() { Start = now, Ready = now + nextRenewal });
   }
 
   public void GetResistance(IBlockAccessor blockAccessor, BlockPos pos,
@@ -248,50 +222,35 @@ public class Dispenser : BlockBehaviorHarvestable, IBlockBreaking {
   /// <param name="tessThreadTesselator"></param>
   /// <param name="pos"></param>
   /// <exception cref="NotImplementedException"></exception>
-  public bool RenderHavestedBlock(ITerrainMeshPool mesher,
-                                  ITesselatorAPI tessThreadTesselator,
-                                  BlockPos pos) {
-    if (_harvestedMeshes == null || _harvestedMeshes.Length == 0) {
-      return false;
-    }
-    int index = GameMath.MurmurHash3Mod(
-        pos.X, (block.RandomizeAxes == EnumRandomizeAxes.XYZ) ? pos.Y : 0,
-        pos.Z, _harvestedMeshes.Length);
-    mesher.AddMeshData(_harvestedMeshes[index]);
-    return true;
-  }
-}
-
-public class OverlayTextureSource : ITexPositionSource {
-  private readonly ICoreClientAPI _capi;
-  private readonly AssetLocation _blockCode;
-  private readonly Dictionary<string, CompositeTexture> _overlay;
-  private readonly ITexPositionSource _def;
-
-  public OverlayTextureSource(ICoreClientAPI capi, AssetLocation blockCode,
-                              Dictionary<string, CompositeTexture> overlay,
-                              ITexPositionSource def) {
-    _capi = capi;
-    _blockCode = blockCode;
-    _overlay = overlay;
-    _def = def;
-  }
-
-  public TextureAtlasPosition this[string textureCode] {
-    get {
-      if (_overlay != null &&
-          _overlay.TryGetValue(textureCode, out CompositeTexture texture)) {
-        texture.Bake(_capi.Assets);
-        ITextureAtlasAPI atlas = _capi.BlockTextureAtlas;
-        atlas.GetOrInsertTexture(
-            texture.Baked.BakedName, out int id, out TextureAtlasPosition pos,
-            () => atlas.LoadCompositeBitmap(
-                new(texture.Baked.BakedName, "harvest textures", _blockCode)));
-        return pos;
+  public bool RenderHarvestedBlock(ITerrainMeshPool mesher,
+                                   ITesselatorAPI tessThreadTesselator,
+                                   BlockPos pos, float ripeness) {
+    foreach (var shape in _harvestStateShapes) {
+      if (!shape.Matches(ripeness)) {
+        continue;
       }
-      return _def[textureCode];
+      return shape.Render(mesher, tessThreadTesselator, block, pos);
     }
+    return false;
   }
 
-  public Size2i AtlasSize => _def.AtlasSize;
+  /// <summary>
+  /// Given a block ripeness, get the ripeness of the next state.
+  /// </summary>
+  /// <param name="ripeness">ripeness in the range of 0.0 to 1.0.</param>
+  /// <returns>ripeness of the next state, or float.PositiveInfinity of there
+  /// are no more ripeness states</returns>
+  public float GetNextRipeness(float ripeness) {
+    float next = float.PositiveInfinity;
+    foreach (HarvestStateShape shape in _harvestStateShapes) {
+      if (shape.MinRipe > ripeness) {
+        next = Math.Min(next, shape.MinRipe);
+      }
+      if (shape.Matches(ripeness)) {
+        next = Math.Min(next, shape.EndRipe);
+        return next;
+      }
+    }
+    return next;
+  }
 }
