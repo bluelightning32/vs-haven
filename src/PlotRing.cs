@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO.Pipelines;
 
 using ProtoBuf;
 
@@ -334,6 +335,37 @@ public class PlotRing {
       }
     }
     TraversePlotMapChunks(centerX, centerZ, plot, ProcessChunk);
+  }
+
+  public List<BlockPos> GetSurfaceBlocks(IWorldAccessor world,
+                                         PrunedTerrainHeightReader terrain,
+                                         int centerX, int centerZ,
+                                         int dimension, int plot) {
+    List<BlockPos> result = [];
+    void ProcessChunk(int chunkX, int chunkZ, Rectanglei boundingBox) {
+      int startX = chunkX * GlobalConstants.ChunkSize;
+      int startZ = chunkZ * GlobalConstants.ChunkSize;
+      int endX = startX + GlobalConstants.ChunkSize;
+      int endZ = startZ + GlobalConstants.ChunkSize;
+      int offset = 0;
+      ushort[] sourceHeights =
+          terrain.Source.GetHeights(world.BlockAccessor, chunkX, chunkZ);
+      BlockPos pos = new(dimension);
+      for (pos.Z = startZ; pos.Z < endZ; ++pos.Z) {
+        for (pos.X = startX; pos.X < endX; ++pos.X, ++offset) {
+          if (!boundingBox.PointInside(pos.X, pos.Z)) {
+            continue;
+          }
+          if (!IsInPlot(centerX, centerZ, plot, pos.X, pos.Z)) {
+            continue;
+          }
+          pos.Y = sourceHeights[offset];
+          result.Add(pos.Copy());
+        }
+      }
+    }
+    TraversePlotMapChunks(centerX, centerZ, plot, ProcessChunk);
+    return result;
   }
 
   public bool CreateChest(ITerrainHeightReader reader, IWorldAccessor world,

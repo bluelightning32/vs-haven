@@ -89,8 +89,13 @@
       base: "game:block/plant/berrybush/berrybush-medium*",
     }
   },
-  textures: {
-    "particle": { base: "game:block/plant/berrybush/{type}/leaves/leavescenter1" },
+  texturesByType: {
+		"*currant-*": {
+			"particle": { base: "game:block/plant/berrybush/currant/leaves/leavescenter1" }
+		},
+		"*": {
+			"particle": { base: "game:block/plant/berrybush/{type}/leaves/leavescenter1" }
+		}
   },
   sounds: {
     place: "game:block/plant",

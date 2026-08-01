@@ -1,3 +1,4 @@
+using Vintagestory.API.MathTools;
 using Vintagestory.Common.Database;
 
 namespace Haven.Test;
@@ -15,6 +16,11 @@ public class FakeGameDbConnection : IGameDbConnection {
   }
 
   public void CreateBackup(string backupFilename) {
+    throw new NotImplementedException();
+  }
+
+  public void BackupPartial(string backupFileName, Vec2i start, Vec2i end,
+                            int mapSizeYinChunks) {
     throw new NotImplementedException();
   }
 

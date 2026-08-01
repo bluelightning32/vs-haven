@@ -1,0 +1,42 @@
+[
+  // Insert the behavior before GroundStorable so that GroundStorable does not steal the right click event.
+  {
+    "op": "addmerge",
+    "file": "game:itemtypes/resource/stick.json",
+    "side": "server",
+    "path": "/behaviors/0",
+    "value": {
+      "name": "PlotClaimTool"
+    }
+  },
+  // Insert before GroundStorable.
+  {
+    "op": "addmerge",
+    "file": "game:itemtypes/resource/stone.json",
+    "side": "server",
+    "path": "/behaviorsByType/stone-chalk/0",
+    "value": {
+      "name": "PlotClaimTool"
+    }
+  },
+  // Insert before GroundStorable.
+  {
+    "op": "addmerge",
+    "file": "game:itemtypes/resource/stone.json",
+    "side": "server",
+    "path": "/behaviorsByType/stone-limestone/0",
+    "value": {
+      "name": "PlotClaimTool"
+    }
+  },
+  // Insert before GroundStorable.
+  {
+    "op": "addmerge",
+    "file": "game:itemtypes/resource/stone.json",
+    "side": "server",
+    "path": "/behaviorsByType/*/0",
+    "value": {
+      "name": "PlotClaimTool"
+    }
+  }
+]

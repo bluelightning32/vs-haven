@@ -36,6 +36,13 @@ public interface IChunkLoader {
   void LoadChunk(int chunkX, int chunkY, int chunkZ);
 }
 
+/// <summary>
+/// Ignores requests to load chunks.
+/// </summary>
+public class NoOpChunkLoader : IChunkLoader {
+  public void LoadChunk(int chunkX, int chunkY, int chunkZ) {}
+}
+
 public class ChunkLoader : IChunkLoader {
   private readonly IEventAPI _eventAPI;
   private readonly IWorldManagerAPI _world;

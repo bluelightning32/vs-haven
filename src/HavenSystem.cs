@@ -4,8 +4,10 @@ using System.Data;
 using System.Linq;
 
 using Haven.BlockBehaviors;
+using Haven.CollectibleBehaviors;
 using Haven.EntityBehaviors;
 
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
@@ -38,7 +40,7 @@ public class HavenSystem : ModSystem {
 
   private IBlockAccessorRevertable _revertable = null;
   private HavenGenerator _activeRevertableGenerator = null;
-  private ChunkLoader _loader = null;
+  private IChunkLoader _loader = null;
   private PrunedTerrainHeightReader _terrain = null;
   private PrunedTerrainHeightReader _plotTerrain = null;
   private ServerCommands _commands = null;
@@ -49,6 +51,9 @@ public class HavenSystem : ModSystem {
       _pendingIntersectionUpdates = [];
   private readonly Dictionary<Vec2i, List<HavenUpdate>> _pendingHavenUpdates =
       [];
+
+  private HotbarSelectedSystem _hotbarSelected = null;
+  private INetworkChannel _havenChannel;
 
   public override double ExecuteOrder() { return 1.0; }
 
@@ -68,9 +73,14 @@ public class HavenSystem : ModSystem {
 
     api.RegisterEntityBehaviorClass("safezone", typeof(SafeZone));
 
+    api.RegisterCollectibleBehaviorClass(nameof(PlotClaimTool),
+                                         typeof(PlotClaimTool));
+
+    _havenChannel = api.Network.RegisterChannel("haven")
+                        .RegisterMessageType<ServerConfig>();
+
     Scheduler.Start(api);
-    api.Event.MapRegionLoaded += MapRegionLoaded;
-    api.Event.MapRegionUnloaded += MapRegionUnloaded;
+    _hotbarSelected = new(api, Logger);
   }
 
   public override void StartServerSide(ICoreServerAPI sapi) {
@@ -78,16 +88,8 @@ public class HavenSystem : ModSystem {
     MatchResolver resolver = new(sapi.World, Logger);
     LoadConfigFile(sapi, resolver);
     _revertable = sapi.World.GetBlockAccessorRevertable(true, true);
-    _loader = new(sapi.Event, sapi.WorldManager, sapi.World.BlockAccessor,
-                  ChunksLoaded);
-    _terrain = new PrunedTerrainHeightReader(
-        new TerrainHeightReader(_loader, false),
-        ServerConfig.ResourceZone.TerrainCategories,
-        ServerConfig.ResourceZone.TerrainRaise);
-    _plotTerrain = new PrunedTerrainHeightReader(
-        new TerrainHeightReader(_loader, false),
-        ServerConfig.ResourceZone.PlotTerrainCategories,
-        ServerConfig.ResourceZone.TerrainRaise);
+    ServerConfigLoaded(new ChunkLoader(_api.Event, sapi.WorldManager,
+                                       _api.World.BlockAccessor, ChunksLoaded));
 
     // This is normally set by GenStructures.initWorldGen, but that isn't called
     // in flat worlds. So set the filler block directly here instead.
@@ -100,6 +102,43 @@ public class HavenSystem : ModSystem {
     sapi.Event.SaveGameLoaded += OnSaveGameLoading;
     sapi.Event.GameWorldSave += OnSaveGameSaving;
     sapi.Event.OnTestBlockAccess += OnTestBlockAccess;
+    sapi.Event.PlayerJoin += OnPlayerJoin;
+  }
+
+  private void ServerConfigLoaded(IChunkLoader loader) {
+    _loader = loader;
+    _terrain = new PrunedTerrainHeightReader(
+        new TerrainHeightReader(_loader, false),
+        ServerConfig.ResourceZone.TerrainCategories,
+        ServerConfig.ResourceZone.TerrainRaise);
+    _plotTerrain = new PrunedTerrainHeightReader(
+        new TerrainHeightReader(_loader, false),
+        ServerConfig.ResourceZone.PlotTerrainCategories,
+        ServerConfig.ResourceZone.TerrainRaise);
+
+    // MapRegionLoaded requires that ServerConfig is available, which it now is.
+    _api.Event.MapRegionLoaded += MapRegionLoaded;
+    _api.Event.MapRegionUnloaded += MapRegionUnloaded;
+  }
+
+  private void OnPlayerJoin(IServerPlayer player) {
+    IServerNetworkChannel channel = (IServerNetworkChannel)_havenChannel;
+    channel.SendPacket(ServerConfig, player);
+  }
+
+  public override void StartClientSide(ICoreClientAPI api) {
+    base.StartClientSide(api);
+    IClientNetworkChannel channel = (IClientNetworkChannel)_havenChannel;
+    channel.SetMessageHandler<ServerConfig>(OnServerConfig);
+  }
+
+  /// <summary>
+  /// Receives the ServerConfig from the server on the client side.
+  /// </summary>
+  /// <param name="packet">the ServerConfig from the server</param>
+  private void OnServerConfig(ServerConfig packet) {
+    ServerConfig = packet;
+    ServerConfigLoaded(new NoOpChunkLoader());
   }
 
   public override void Dispose() {
@@ -176,10 +215,6 @@ public class HavenSystem : ModSystem {
   }
 
   private void MapRegionLoaded(Vec2i mapCoord, IMapRegion region) {
-    if (_api is not ICoreServerAPI sapi) {
-      Logger.Error("MapRegionLoaded called on the client side");
-      return;
-    }
     List<HavenRegionIntersection> intersections =
         region.GetModdata<List<HavenRegionIntersection>>("haven:intersections");
     intersections ??= [];
@@ -201,10 +236,12 @@ public class HavenSystem : ModSystem {
     // authoritative) but are missing the corresponding haven. This can happen
     // when upgrading from version 0.4.0 or older.
     foreach (HavenRegionIntersection intersection in intersections) {
-      if (intersection.Center.X / sapi.WorldManager.RegionSize != mapCoord.X) {
+      if (intersection.Center.X / _api.World.BlockAccessor.RegionSize !=
+          mapCoord.X) {
         continue;
       }
-      if (intersection.Center.Z / sapi.WorldManager.RegionSize != mapCoord.Y) {
+      if (intersection.Center.Z / _api.World.BlockAccessor.RegionSize !=
+          mapCoord.Y) {
         continue;
       }
       if (_activeRevertableGenerator != null &&
@@ -415,6 +452,7 @@ public class HavenSystem : ModSystem {
   }
 
   private void ProcessUpdates() {
+    HashSet<Vec2i> updated = [];
     lock (_pendingIntersectionUpdates) {
       List<Vec2i> remove = [];
       foreach ((Vec2i regionCoord, List<HavenRegionIntersectionUpdate> updates)
@@ -430,6 +468,7 @@ public class HavenSystem : ModSystem {
           }
           ApplyUpdatesForRegion(region, intersections, updates);
           remove.Add(regionCoord);
+          updated.Add(regionCoord);
           if (intersections.Count == 0) {
             _loadedHavenIntersections.Remove(regionCoord);
           }
@@ -452,6 +491,7 @@ public class HavenSystem : ModSystem {
           }
           ApplyUpdatesForRegion(region, havens, updates);
           remove.Add(regionCoord);
+          updated.Add(regionCoord);
           if (havens.Count == 0) {
             _loadedHavens.Remove(regionCoord);
           }
@@ -459,6 +499,11 @@ public class HavenSystem : ModSystem {
       }
       foreach (Vec2i v in remove) {
         _pendingHavenUpdates.Remove(v);
+      }
+    }
+    if (_api is ICoreServerAPI sapi) {
+      foreach (Vec2i v in updated) {
+        sapi.WorldManager.BroadcastMapRegion(v.X, v.Y, false);
       }
     }
   }
@@ -609,7 +654,8 @@ public class HavenSystem : ModSystem {
       // block placement events.
       if (!player.Entity.Controls.LeftMouseDown) {
         // This is probably placing a block.
-        Block placing = player.Entity.ActiveHandItemSlot.Itemstack?.Block;
+        CollectibleObject placing =
+            player.Entity.ActiveHandItemSlot.Itemstack?.Collectible;
         if (placing != null) {
           string error = TestBlockPlacement(intersection, haven, player,
                                             blockSel.Position, placing);
@@ -618,9 +664,17 @@ public class HavenSystem : ModSystem {
             return EnumWorldAccessResponse.DeniedByMod;
           }
           return input;
+        } else {
+          // BlockBehaviorRightClickPickup triggers this access check when
+          // picking up a stone.
+          string error =
+              TestUseBlock(intersection, haven, player, blockSel.Position);
+          if (error != null) {
+            claimant = error;
+            return EnumWorldAccessResponse.DeniedByMod;
+          }
+          return input;
         }
-        claimant = "custommessage-haven";
-        return EnumWorldAccessResponse.DeniedByMod;
       } else {
         string error =
             TestBlockBreak(intersection, haven, player, blockSel.Position);
@@ -645,7 +699,8 @@ public class HavenSystem : ModSystem {
 
   private string TestBlockPlacement(HavenRegionIntersection intersection,
                                     Haven haven, IPlayer player,
-                                    BlockPos position, Block placing) {
+                                    BlockPos position,
+                                    CollectibleObject placing) {
     string defaultError = "custommessage-haven";
     if (haven != null) {
       (PlotRing ring, int plot) =
@@ -738,46 +793,53 @@ public class HavenSystem : ModSystem {
     return null;
   }
 
-  private bool IsCliffBlock(Block block) {
-    if (block == null) {
+  private bool IsCliffBlock(CollectibleObject obj) {
+    if (obj is not Block block) {
       return false;
     }
     return _cliffBlocks.Contains(block.Id);
   }
 
+  public PlotSelection GetPlot(BlockPos pos) {
+    PlotSelection result = new() { Haven = GetHaven(pos) };
+    if (result.Haven != null) {
+      (result.Ring, result.Plot) = result.Haven.GetPlot(
+          pos, ServerConfig.HavenBelowHeight, ServerConfig.HavenAboveHeight);
+    }
+    return result;
+  }
+
   public string ClaimPlot(BlockPos pos, string langCode, string playerUID,
                           string playerName) {
-    Haven haven = GetHaven(pos);
-    if (haven == null) {
+    PlotSelection plot = GetPlot(pos);
+    if (plot.Haven == null) {
       return "There is no haven at that location.";
     }
 
-    int alreadyOwned = haven.GetOwnedPlots(playerUID);
+    int alreadyOwned = plot.Haven.GetOwnedPlots(playerUID);
     if (alreadyOwned >= ServerConfig.PlotsPerPlayer) {
       return $"You already own the max plots per player per haven of {ServerConfig.PlotsPerPlayer}";
     }
 
-    (PlotRing ring, int plot) = haven.GetPlot(
-        pos, ServerConfig.HavenBelowHeight, ServerConfig.HavenAboveHeight);
-    if (ring == null) {
+    if (plot.Ring == null) {
       return "That location is not in the plot zone.";
     }
 
-    string error = ring.ClaimPlot(plot, playerUID, playerName);
+    string error = plot.Ring.ClaimPlot(plot.Plot, playerUID, playerName);
     if (error != null) {
       return Lang.GetL(langCode, error);
     }
-    BlockPos center = haven.GetIntersection().Center;
-    if (ring.Plots[plot].FormerOwnerUID == null) {
+    BlockPos center = plot.Haven.GetIntersection().Center;
+    if (plot.Ring.Plots[plot.Plot].FormerOwnerUID == null) {
       _plotTerrain.Raise = ServerConfig.ResourceZone.TerrainRaise;
-      ring.RaisePlot(_api.World, _loader, _plotTerrain, center.X, center.Z,
-                     center.dimension, plot);
+      plot.Ring.RaisePlot(_api.World, _loader, _plotTerrain, center.X, center.Z,
+                          center.dimension, plot.Plot);
     }
     _plotTerrain.Raise = 0;
-    ring.CreateChest(_plotTerrain, _api.World, center, plot);
+    plot.Ring.CreateChest(_plotTerrain, _api.World, center, plot.Plot);
 
-    UpdateHaven(haven.GetIntersection().Center, haven.GetIntersection().Radius,
-                haven);
+    UpdateHaven(plot.Haven.GetIntersection().Center,
+                plot.Haven.GetIntersection().Radius, plot.Haven);
     return null;
   }
 
@@ -824,27 +886,31 @@ public class HavenSystem : ModSystem {
 
   public bool AdminUnclaimPlot(BlockPos pos, string langCode,
                                out string message) {
-
-    Haven haven = GetHaven(pos);
-    if (haven == null) {
+    PlotSelection plot = GetPlot(pos);
+    if (plot.Haven == null) {
       message = "There is no haven at that location.";
       return false;
     }
 
-    (PlotRing ring, int plot) = haven.GetPlot(
-        pos, ServerConfig.HavenBelowHeight, ServerConfig.HavenAboveHeight);
-    if (ring == null) {
+    if (plot.Ring == null) {
       message = "That location is not in the plot zone.";
       return false;
     }
-    string error = ring.AdminUnclaimPlot(_api.World.BlockAccessor, plot);
+    string error =
+        plot.Ring.AdminUnclaimPlot(_api.World.BlockAccessor, plot.Plot);
     if (error != null) {
       message = Lang.GetL(langCode, error);
       return false;
     }
-    UpdateHaven(haven.GetIntersection().Center, haven.GetIntersection().Radius,
-                haven);
+    UpdateHaven(plot.Haven.GetIntersection().Center,
+                plot.Haven.GetIntersection().Radius, plot.Haven);
     message = "Unclaimed";
     return true;
+  }
+
+  public List<BlockPos> GetPlotSurfaceBlocks(PlotSelection plot) {
+    BlockPos center = plot.Haven.GetIntersection().Center;
+    return plot.Ring.GetSurfaceBlocks(_api.World, _terrain, center.X, center.Z,
+                                      center.dimension, plot.Plot);
   }
 }
