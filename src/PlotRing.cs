@@ -360,7 +360,14 @@ public class PlotRing {
             continue;
           }
           pos.Y = sourceHeights[offset];
-          result.Add(pos.Copy());
+          int mapSurfaceY = pos.Y;
+          Block surfaceBlock =
+              terrain.GetSurfaceBeforeRaise(world.BlockAccessor, pos);
+          terrain.GetRaiseStart(world.BlockAccessor, pos, surfaceBlock);
+          while (pos.Y <= mapSurfaceY) {
+            result.Add(pos.Copy());
+            pos.Y++;
+          }
         }
       }
     }

@@ -91,7 +91,7 @@ public class PrunedTerrainHeightReader : ITerrainHeightReader {
   /// this is the surface after taking the Clear and Skip blocks into account.
   /// </param>
   /// <returns>the block at the new surface</returns>
-  internal Block GetSurfaceBeforeRaise(IBlockAccessor accessor, BlockPos pos) {
+  public Block GetSurfaceBeforeRaise(IBlockAccessor accessor, BlockPos pos) {
     Block surface = accessor.GetBlock(pos);
     TerrainCategory category = GetCategory(surface.Id);
     while (pos.Y > 0 && !category.IsSurface()) {
@@ -114,8 +114,8 @@ public class PrunedTerrainHeightReader : ITerrainHeightReader {
   /// <param name="surface">the block at the surface</param>
   /// <returns>the block at the raise start, or null if the column should not be
   /// raised</returns>
-  internal Block GetRaiseStart(IBlockAccessor accessor, BlockPos pos,
-                               Block surface) {
+  public Block GetRaiseStart(IBlockAccessor accessor, BlockPos pos,
+                             Block surface) {
     bool belowSurface = false;
     TerrainCategory category = GetCategory(surface.Id);
     while (pos.Y >= 0 && category.CanRaise()) {
