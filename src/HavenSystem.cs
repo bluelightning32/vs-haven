@@ -676,8 +676,7 @@ public class HavenSystem : ModSystem {
           return input;
         }
       } else {
-        string error =
-            TestBlockBreak(intersection, haven, player, blockSel.Position);
+        string error = TestBlockBreak(intersection, haven, player, blockSel);
         if (error != null) {
           claimant = error;
           return EnumWorldAccessResponse.DeniedByMod;
@@ -744,17 +743,17 @@ public class HavenSystem : ModSystem {
 
   private string TestBlockBreak(HavenRegionIntersection intersection,
                                 Haven haven, IPlayer player,
-                                BlockPos position) {
+                                BlockSelection blockSel) {
     string defaultError = "custommessage-haven";
     if (haven != null) {
       (PlotRing ring, int plotIndex) =
-          haven.GetPlot(position, ServerConfig.HavenBelowHeight,
+          haven.GetPlot(blockSel.Position, ServerConfig.HavenBelowHeight,
                         ServerConfig.HavenAboveHeight);
       if (ring != null) {
         if (plotIndex >= 0) {
           Plot plot = ring.Plots[plotIndex];
           if (plot.OwnerUID == player.PlayerUID) {
-            if (plot.ChestPos == position) {
+            if (plot.ChestPos == blockSel.Position) {
               return "custommessage-haven-cannot-break-plot-chest";
             }
             return null;
@@ -768,6 +767,26 @@ public class HavenSystem : ModSystem {
         } else {
           defaultError = "custommessage-haven-plot-border";
         }
+      }
+      if (blockSel.Block == null) {
+        // The caller often does not fill in Block. So double check that
+        // there really isn't a block at that location.
+        blockSel.Block = _api.World.BlockAccessor.GetBlock(blockSel.Position);
+      }
+      if (blockSel.Block != null) {
+        EnumHandling handled = EnumHandling.PassThrough;
+        Blocks.Delegate.WalkBlockBehaviors(
+            blockSel.Block,
+            (BlockBehavior behavior, ref EnumHandling handled) => {
+              if (behavior is IHavenAccess behaviorAccess) {
+                string behaviorError = behaviorAccess.TestCommonAreaBlockBreak(
+                    haven, player, blockSel, ref handled);
+                if (handled != EnumHandling.Handled) {
+                  defaultError = behaviorError;
+                }
+              }
+            },
+            (Block block, ref EnumHandling handled) => {}, ref handled);
       }
     }
     return defaultError;

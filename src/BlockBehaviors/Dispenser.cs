@@ -19,7 +19,9 @@ namespace Haven.BlockBehaviors;
 /// break to harvest functionality will still work (with a duration depending on
 /// the block resistance) without the Delegate block class.
 /// </summary>
-public class Dispenser : BlockBehaviorHarvestable, IBlockBreaking {
+public class Dispenser : BlockBehaviorHarvestable,
+                         IBlockBreaking,
+                         IHavenAccess {
   // Dispenser's own copy of harvestTime, because
   // BlockBehaviorHarvestable.harvestTime is private.
   private float _harvestTime;
@@ -252,5 +254,18 @@ public class Dispenser : BlockBehaviorHarvestable, IBlockBreaking {
       }
     }
     return next;
+  }
+
+  public string TestCommonAreaBlockBreak(Haven haven, IPlayer player,
+                                         BlockSelection blockSel,
+                                         ref EnumHandling handled) {
+    if (player.WorldData.CurrentGameMode == EnumGameMode.Survival) {
+      handled = EnumHandling.PassThrough;
+      return null;
+    }
+    // Let the block break event continue, because this dispenser will treat it
+    // as a dispense event instead of breaking the block.
+    handled = EnumHandling.PreventSubsequent;
+    return null;
   }
 }
