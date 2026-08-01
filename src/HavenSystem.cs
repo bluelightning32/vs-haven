@@ -39,6 +39,7 @@ public class HavenSystem : ModSystem {
   public readonly CallbackScheduler Scheduler = new();
 
   private IBlockAccessorRevertable _revertable = null;
+  private List<HavenRegionIntersection> _revertableRegistrations = [];
   private HavenGenerator _activeRevertableGenerator = null;
   private IChunkLoader _loader = null;
   private PrunedTerrainHeightReader _terrain = null;
@@ -101,8 +102,31 @@ public class HavenSystem : ModSystem {
 
     sapi.Event.SaveGameLoaded += OnSaveGameLoading;
     sapi.Event.GameWorldSave += OnSaveGameSaving;
+    sapi.Event.WorldgenStartup += () => OnWorldgenStartup(sapi);
     sapi.Event.OnTestBlockAccess += OnTestBlockAccess;
     sapi.Event.PlayerJoin += OnPlayerJoin;
+  }
+
+  private void OnWorldgenStartup(ICoreServerAPI sapi) {
+    // sapi.WorldManager.DefaultSpawnPosition is only set through a server
+    // command. Trying to access it on a newly created world will result in an
+    // exception. sapi.World.DefaultSpawnPosition reads the server config
+    // default spawn position if it is set, otherwise it uses
+    // server.mapMiddleSpawnPos. That is set by
+    // ServerSystemSupplyChunks.InitWorldgenAndSpawnChunks, which is called by
+    // ServerSystemLoadAndSaveGame.OnWorldgenStartup. So hooking into the
+    // WorldgenStartup event is the earliest place to get called after the spawn
+    // chunks are initialized.
+    if (sapi.WorldManager.SaveGame.IsNew) {
+      Logger.Build(
+          "Generating a haven for the default spawn position. Spawn: {0}",
+          sapi.World.DefaultSpawnPosition);
+      _activeRevertableGenerator =
+          new(sapi.World, _loader, Logger, _terrain, UpdateHavenIntersection,
+              sapi.World.DefaultSpawnPosition.AsBlockPos,
+              ServerConfig.HavenRadius, ServerConfig.ResourceZone);
+      ProcessRevertableGenerator();
+    }
   }
 
   private void ServerConfigLoaded(IChunkLoader loader) {
@@ -171,9 +195,15 @@ public class HavenSystem : ModSystem {
         if (_activeRevertableGenerator.Commit(_revertable)) {
           Logger.Build(
               $"Manual haven generation done with center at {_activeRevertableGenerator.Center}.");
-          RegisterHavenOnly(new Haven(
-              _activeRevertableGenerator.RegionIntersection,
-              ServerConfig.PlotBorderWidth, ServerConfig.BlocksPerPlot));
+          if (_activeRevertableGenerator.Failed) {
+            _revertable.ChangeHistoryState(1);
+          } else {
+            RegisterHavenOnly(new Haven(
+                _activeRevertableGenerator.RegionIntersection,
+                ServerConfig.PlotBorderWidth, ServerConfig.BlocksPerPlot));
+            _revertableRegistrations.Add(
+                _activeRevertableGenerator.RegionIntersection);
+          }
           _activeRevertableGenerator = null;
         }
       }
@@ -185,6 +215,7 @@ public class HavenSystem : ModSystem {
       return false;
     }
     _revertable.ChangeHistoryState(1);
+    UnregisterHaven(_revertableRegistrations.PopLast());
     Logger.Build("Manual haven reverted.");
     return true;
   }
