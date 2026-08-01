@@ -37,7 +37,9 @@ class HotbarSelectedSystem {
   }
 
   private void OnSlotModified(IPlayer player, int slot) {
+#if false
     _logger.Audit("Slot {0} modified for {1}.", slot, player.PlayerName);
+#endif
     if (player.InventoryManager.ActiveHotbarSlotNumber == slot) {
       SlotChanged(player);
     }
@@ -45,13 +47,17 @@ class HotbarSelectedSystem {
 
   private void AfterActiveSlotChangedServer(IServerPlayer player,
                                             ActiveSlotChangeEventArgs args) {
+#if false
     _logger.Audit("Slot changed for {0} from {1} to {2}.", player.PlayerName,
-                  args.FromSlot, args.ToSlot);
+args.FromSlot, args.ToSlot);
+#endif
     SlotChanged(player);
   }
 
   private void AfterActiveSlotChangedClient(ActiveSlotChangeEventArgs args) {
+#if false
     _logger.Audit("Slot changed from {0} to {1}.", args.FromSlot, args.ToSlot);
+#endif
     if (_api is ICoreClientAPI capi) {
       SlotChanged(capi.World.Player);
     }
