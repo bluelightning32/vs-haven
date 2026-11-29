@@ -1,5 +1,3 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Util;
 
@@ -7,7 +5,7 @@ using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class SquareSpiral {
   [TestMethod]
   public void First9() {

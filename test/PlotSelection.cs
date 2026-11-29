@@ -1,5 +1,3 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 
@@ -7,7 +5,7 @@ using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class PlotSelection {
   [TestMethod]
   public void Equality() {

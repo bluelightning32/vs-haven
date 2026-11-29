@@ -1,5 +1,3 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.Util;
@@ -8,7 +6,7 @@ using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class ChunkColumnSurvey {
   [TestMethod]
   public void NorthNeighborMissing() {

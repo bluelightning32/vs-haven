@@ -1,5 +1,3 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
@@ -10,7 +8,7 @@ using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class PrunedTerrainHeightReader {
   private static ServerMain s_server;
   private static Real.MatchResolver s_resolver;

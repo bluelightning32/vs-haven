@@ -1,5 +1,3 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.Util;
 
@@ -7,7 +5,7 @@ using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class ServerConfig {
   [TestMethod]
   public void Serialize() {

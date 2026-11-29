@@ -1,5 +1,3 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
 using Vintagestory.Server;
@@ -8,7 +6,7 @@ using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class ChunkLoader {
   private readonly ServerMain _server;
   public ChunkLoader() { _server = Framework.Server; }

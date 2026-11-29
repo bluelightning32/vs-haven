@@ -1,5 +1,3 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
@@ -11,7 +9,7 @@ using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class SchematicPlacer {
   public static Real.SchematicPlacer
   CreateGraniteBox(int sx, int sy, int sz, int offsetY, BlockPos offset,

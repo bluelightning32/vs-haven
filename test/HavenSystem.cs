@@ -1,10 +1,8 @@
-using PrefixClassName.MsTest;
-
 using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class HavenSystem {
   [TestMethod]
   public void Logger() {

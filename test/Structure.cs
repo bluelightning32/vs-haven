@@ -1,5 +1,3 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 
@@ -7,7 +5,7 @@ using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class Structure {
   public static Real.Structure Load(string name) {
     AssetLocation location = AssetLocation.Create(name, "haven");

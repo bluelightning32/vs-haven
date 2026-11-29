@@ -1,12 +1,10 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.MathTools;
 
 using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class ResourceZonePlan {
   private static void TestGetPointToCircleDist(double x, double y, double angle,
                                                double radius) {

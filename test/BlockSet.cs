@@ -1,12 +1,10 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 
 namespace Haven.Test;
 
 using Real = global::Haven;
 
-[PrefixTestClass]
+[TestClass]
 public class BlockSet {
   [TestMethod]
   public void Deserialize() {

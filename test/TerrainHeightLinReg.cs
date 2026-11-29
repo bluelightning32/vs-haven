@@ -1,10 +1,8 @@
-using PrefixClassName.MsTest;
-
 using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class TerrainHeightLinReg {
   [TestMethod]
   public void FourFlat() {

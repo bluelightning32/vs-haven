@@ -1,12 +1,10 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.MathTools;
 
 using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class AABBList {
   private static List<BlockPos> MakeSphere(BlockPos center, double radius) {
     List<BlockPos> result = [];

@@ -1,7 +1,5 @@
 using Haven.BlockEntityBehaviors;
 
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
@@ -11,7 +9,7 @@ using Real = Haven;
 
 namespace Haven.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class DiskPruner {
   [TestMethod]
   public void MissingChunk() {
