@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="haven.csproj" />
+  <Project Path="test/test.csproj" />
+</Solution>
