@@ -46,8 +46,8 @@ public class ResourceZonePlan {
     TestGetPointToCircleDist(3, 3.5, 7 * Math.PI / 4, 20);
   }
 
-  private bool IsRectInCircle(Vec2d rCenter, double rWidth, double rHeight,
-                              double radius) {
+  static private bool IsRectInCircle(Vec2d rCenter, double rWidth,
+                                     double rHeight, double radius) {
     double radiusSquared = radius * radius;
     foreach (double y in new double[] { rCenter.Y - rHeight / 2,
                                         rCenter.Y + rHeight / 2 }) {
@@ -61,8 +61,8 @@ public class ResourceZonePlan {
     return true;
   }
 
-  private void TestGetRectToCircleDist(int rWidth, int rHeight, double angle,
-                                       double radius) {
+  static private void TestGetRectToCircleDist(int rWidth, int rHeight,
+                                              double angle, double radius) {
     double dist = Real.ResourceZonePlan.GetRectToCircleDist(rWidth, rHeight,
                                                             angle, radius);
     int touching = 0;
@@ -111,10 +111,10 @@ public class ResourceZonePlan {
   [TestMethod]
   public void GetRandomRectCenterInCircleFairness() {
     NormalRandom rand = new(0);
-    double rWidth = 1;
-    double rHeight = 2;
-    int radius = 4;
-    Dictionary<Vec2i, int> selectedDistribution = new();
+    const double rWidth = 1;
+    const double rHeight = 2;
+    const int radius = 4;
+    Dictionary<Vec2i, int> selectedDistribution = [];
     for (int i = 0; i < 2000; ++i) {
       Vec2d center = Real.ResourceZonePlan.GetRandomRectCenterInCircle(
           rand, rWidth, rHeight, radius);
@@ -189,7 +189,7 @@ public class ResourceZonePlan {
         schematics.AddRange(structure.Select(Framework.Api.World, rand));
       }
     }
-    double minRadius = 1;
+    const double minRadius = 1;
     BlockPos center = new(10000, 100, 10000);
     // Purposely use minRadius=1 to force a bunch of overlaps.
     Real.ResourceZonePlan plan = new(null, center, minRadius, rand, schematics);
@@ -236,7 +236,7 @@ public class ResourceZonePlan {
         schematics.AddRange(structure.Select(Framework.Api.World, rand));
       }
     }
-    double minRadius = 100;
+    const double minRadius = 100;
     BlockPos center = new(10000, 100, 10000);
     Real.ResourceZonePlan plan = new(null, center, minRadius, rand, schematics);
     Assert.AreEqual(center, plan.Center);

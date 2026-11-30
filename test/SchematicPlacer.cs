@@ -1,3 +1,5 @@
+using Haven.Test.Util;
+
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
@@ -34,8 +36,9 @@ public class SchematicPlacer {
     supervisor.FakeTerrain.FillChunk(0, 0, 0, 0, 0);
 
     Assert.IsTrue(placer.Generate(accessor));
-    CollectionAssert.AreEquivalent(new BlockPos[] { new(0, 1, 0) },
-                                   accessor.StagedBlocks.Keys);
+    Assert.AreSequenceEqual(
+        [new(0, 1, 0)], accessor.StagedBlocks.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
@@ -76,20 +79,23 @@ public class SchematicPlacer {
     supervisor.FakeTerrain.FillChunk(0, 0, 0, 0, 0);
 
     Assert.IsTrue(placer.Generate(accessor));
-    CollectionAssert.AreEquivalent(new BlockPos[] { new(0, 1, 0) },
-                                   accessor.StagedBlocks.Keys);
+    Assert.AreSequenceEqual(
+        [new(0, 1, 0)], accessor.StagedBlocks.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 
     // Call Generate again and verify it does not modify any more blocks,
     // because Generated already completed.
     accessor.StagedBlocks.Clear();
     Assert.IsTrue(placer.Generate(accessor));
-    CollectionAssert.AreEquivalent(Array.Empty<BlockPos>(),
-                                   accessor.StagedBlocks.Keys);
+    Assert.AreSequenceEqual(
+        [], accessor.StagedBlocks.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 
     // Verify that Commit does not modify any blocks either.
     Assert.IsTrue(placer.Commit(accessor));
-    CollectionAssert.AreEquivalent(Array.Empty<BlockPos>(),
-                                   accessor.StagedBlocks.Keys);
+    Assert.AreSequenceEqual(
+        [], accessor.StagedBlocks.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
@@ -100,7 +106,7 @@ public class SchematicPlacer {
     BlockPos pos =
         new(3 * GlobalConstants.ChunkSize, 101, 3 * GlobalConstants.ChunkSize);
     LocationResult FinalizeLocation(
-        IBlockAccessor accessor, Real.SchematicPlacer placer2, BlockPos pos2) {
+        IBlockAccessor _, Real.SchematicPlacer placer2, BlockPos pos2) {
       Assert.IsFalse(locationSelected);
       locationSelected = true;
       Assert.AreEqual(pos, pos2);
@@ -129,7 +135,7 @@ public class SchematicPlacer {
     BlockPos pos =
         new(3 * GlobalConstants.ChunkSize, 101, 3 * GlobalConstants.ChunkSize);
     LocationResult FinalizeLocation(
-        IBlockAccessor accessor, Real.SchematicPlacer placer2, BlockPos pos2) {
+        IBlockAccessor _, Real.SchematicPlacer placer2, BlockPos pos2) {
       Assert.IsLessThan(2, finalizeLocationCalls);
       ++finalizeLocationCalls;
       Assert.AreEqual(placer, placer2);
@@ -164,7 +170,7 @@ public class SchematicPlacer {
     BlockPos pos =
         new(3 * GlobalConstants.ChunkSize, 100, 3 * GlobalConstants.ChunkSize);
     LocationResult FinalizeLocation(
-        IBlockAccessor accessor, Real.SchematicPlacer placer2, BlockPos pos2) {
+        IBlockAccessor _, Real.SchematicPlacer placer2, BlockPos pos2) {
       Assert.IsFalse(locationSelected);
       locationSelected = true;
       Assert.AreNotEqual(pos, pos2);
@@ -202,7 +208,7 @@ public class SchematicPlacer {
     BlockPos pos =
         new(3 * GlobalConstants.ChunkSize, 101, 3 * GlobalConstants.ChunkSize);
     LocationResult FinalizeLocation(
-        IBlockAccessor accessor, Real.SchematicPlacer placer2, BlockPos pos2) {
+        IBlockAccessor _, Real.SchematicPlacer placer2, BlockPos pos2) {
       Assert.IsLessThan(2, finalizeLocationCalls);
       ++finalizeLocationCalls;
       Assert.AreEqual(placer, placer2);
@@ -242,8 +248,9 @@ public class SchematicPlacer {
     supervisor.FakeTerrain.FillChunk(0, 0, 0, 0, 0);
 
     Assert.IsTrue(placer.Generate(accessor));
-    CollectionAssert.AreEquivalent(new BlockPos[] { new(0, 1, 0) },
-                                   accessor.StagedBlocks.Keys);
+    Assert.AreSequenceEqual(
+        [new(0, 1, 0)], accessor.StagedBlocks.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 
     byte[] data = SerializerUtil.Serialize(placer);
     Real.SchematicPlacer copy =
@@ -254,7 +261,8 @@ public class SchematicPlacer {
     // because Generated already completed on the original placer.
     accessor.StagedBlocks.Clear();
     Assert.IsTrue(copy.Generate(accessor));
-    CollectionAssert.AreEquivalent(Array.Empty<BlockPos>(),
-                                   accessor.StagedBlocks.Keys);
+    Assert.AreSequenceEqual(
+        [], accessor.StagedBlocks.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 }

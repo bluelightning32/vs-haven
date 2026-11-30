@@ -39,7 +39,7 @@ public class AABBList {
     return result;
   }
 
-  private List<BlockPos> MakeCube(BlockPos lower, BlockPos upper) {
+  static private List<BlockPos> MakeCube(BlockPos lower, BlockPos upper) {
     List<BlockPos> result = [];
     for (int x = lower.X; x < upper.X; ++x) {
       for (int y = lower.Y; y < upper.Y; ++y) {
@@ -54,7 +54,7 @@ public class AABBList {
   [TestMethod]
   public void SphereContains() {
     BlockPos center = new(5, 5, 5);
-    double radius = 3;
+    const double radius = 3;
     List<BlockPos> blocks = MakeSphere(center, radius);
     Real.AABBList aabb = new(blocks);
 
@@ -65,10 +65,10 @@ public class AABBList {
         for (int z = (int)(center.Z - radius - 1);
              z <= (int)(center.Z + radius + 1); ++z) {
           if (center.DistanceSqTo(x, y, z) <= radius * radius) {
-            Assert.IsTrue(blocks.Contains(new BlockPos(x, y, z)));
+            Assert.Contains(new BlockPos(x, y, z), blocks);
             Assert.IsTrue(aabb.Contains(new BlockPos(x, y, z)));
           } else {
-            Assert.IsFalse(blocks.Contains(new BlockPos(x, y, z)));
+            Assert.DoesNotContain(new BlockPos(x, y, z), blocks);
             Assert.IsFalse(aabb.Contains(new BlockPos(x, y, z)));
           }
         }
@@ -79,7 +79,7 @@ public class AABBList {
   [TestMethod]
   public void ReverseSphereContains() {
     BlockPos center = new(5, 5, 5);
-    double radius = 3;
+    const double radius = 3;
     List<BlockPos> blocks = MakeSphere(center, radius);
     blocks.Reverse();
     Real.AABBList aabb = new(blocks);
@@ -104,7 +104,7 @@ public class AABBList {
   public void TwoSpheresContains() {
     BlockPos center1 = new(1, 2, 3);
     BlockPos center2 = new(107, 106, 105);
-    double radius = 3;
+    const double radius = 3;
     List<BlockPos> blocks = MakeSphere(center1, radius);
     blocks.AddRange(MakeSphere(center2, radius));
     Real.AABBList aabb = new(blocks);
@@ -143,7 +143,7 @@ public class AABBList {
   [TestMethod]
   public void SphereIntersectsBlock() {
     BlockPos center = new(5, 6, 7);
-    double radius = 3;
+    const double radius = 3;
     List<BlockPos> blocks = MakeSphere(center, radius);
     Real.AABBList aabb = new(blocks);
 

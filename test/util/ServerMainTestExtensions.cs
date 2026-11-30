@@ -2,16 +2,16 @@ using System.Reflection;
 
 using Vintagestory.Server;
 
-namespace Haven.Test;
+namespace Haven.Test.Util;
 
 public static class ServerMainTestExtensions {
 
-  static readonly FieldInfo systemsField =
+  static readonly FieldInfo SystemsField =
       typeof(ServerMain)
           .GetField("Systems", BindingFlags.Instance | BindingFlags.NonPublic);
 
   public static void LoadChunksInline(this ServerMain server) {
-    ServerSystem[] systems = (ServerSystem[])systemsField.GetValue(server);
+    ServerSystem[] systems = (ServerSystem[])SystemsField.GetValue(server);
     Type serverSystemSupplyChunksType = server.GetType().Assembly.GetType(
         "Vintagestory.Server.ServerSystemSupplyChunks");
 
@@ -30,7 +30,7 @@ public static class ServerMainTestExtensions {
   }
 
   public static void SaveGameInline(this ServerMain server) {
-    ServerSystem[] systems = (ServerSystem[])systemsField.GetValue(server);
+    ServerSystem[] systems = (ServerSystem[])SystemsField.GetValue(server);
     Type serverSystemLoadAndSaveGame = server.GetType().Assembly.GetType(
         "Vintagestory.Server.ServerSystemLoadAndSaveGame");
 

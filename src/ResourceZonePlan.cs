@@ -57,7 +57,7 @@ public class ResourceZonePlan {
     _center = center;
     Radius = minRadius;
     double radiusSq = Radius * Radius;
-    List<KeyValuePair<Vec2d, OffsetBlockSchematic>> placement = new();
+    List<KeyValuePair<Vec2d, OffsetBlockSchematic>> placement = [];
     // Select 2d random positions for each structure. These positions are stored
     // as rectangle centers relative to the center of the resource zone.
     foreach (OffsetBlockSchematic structure in structures) {

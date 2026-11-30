@@ -1,3 +1,5 @@
+using Haven.Test.Util;
+
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
@@ -14,7 +16,7 @@ public class PrunedTerrainHeightReader {
   private static Real.MatchResolver s_resolver;
 
   [ClassInitialize()]
-  public static void ClassInit(TestContext testContext) {
+  public static void ClassInit(TestContext _) {
     s_server = Framework.Server;
     s_resolver = new(s_server.World, s_server.Api.Logger);
   }

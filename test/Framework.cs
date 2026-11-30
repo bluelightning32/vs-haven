@@ -1,3 +1,5 @@
+using Haven.Test.Util;
+
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
@@ -10,7 +12,7 @@ public class Framework {
   // This property is set by the test framework:
   // https://learn.microsoft.com/en-us/visualstudio/test/how-to-create-a-data-driven-unit-test?view=vs-2022#add-a-testcontext-to-the-test-class
   public TestContext TestContext { get; set; } = null!;
-  public static ServerMain Server = null;
+  public static ServerMain Server { get; private set; } = null;
   public static ServerCoreAPI Api {
     get { return (ServerCoreAPI)Server.Api; }
   }
@@ -28,14 +30,15 @@ public class Framework {
   public const int UnloadedMapChunkZ = 1007;
 
   [AssemblyInitialize()]
-  public static void AssemblyInitialize(TestContext context) {
+  public static void AssemblyInitialize(TestContext _) {
     Dictionary<AssetCategory, HashSet<string>> allow =
-        new() { [AssetCategory.itemtypes] = new() { "fruit.json" },
+        new() { [AssetCategory.itemtypes] = ["fruit.json"],
                 [AssetCategory.blocktypes] =
-                    new() { "egg.json", "rock.json", "tallgrass.json",
-                            "water.json", "soil.json", "meta.json",
-                            "planks.json" },
-                [AssetCategory.recipes] = new() {} };
+                    [
+                      "egg.json", "rock.json", "tallgrass.json", "water.json",
+                      "soil.json", "meta.json", "planks.json"
+                    ],
+                [AssetCategory.recipes] = [] };
     Server = ServerApiWithAssets.Create(allow);
   }
 

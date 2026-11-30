@@ -10,21 +10,23 @@ public class SquareSpiral {
   [TestMethod]
   public void First9() {
     Real.SquareSpiral spiral = new();
-    List<Vec2i> first = new();
+    List<Vec2i> first = [];
     for (int i = 0; i < 9; ++i) {
       first.Add(spiral.Offset);
       spiral.Next();
     }
-    CollectionAssert.AreEqual(
-        new Vec2i[] { new(0, 0), new(1, 0), new(1, 1), new(0, 1), new(-1, 1),
-                      new(-1, 0), new(-1, -1), new(0, -1), new(1, -1) },
+    Assert.AreSequenceEqual(
+        [
+          new(0, 0), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0),
+          new(-1, -1), new(0, -1), new(1, -1)
+        ],
         first);
   }
 
   [TestMethod]
   public void First25() {
     Real.SquareSpiral spiral = new();
-    HashSet<Vec2i> found = new();
+    HashSet<Vec2i> found = [];
     for (int i = 0; i < 25; ++i) {
       Assert.IsLessThan(3, spiral.Offset.X);
       Assert.IsGreaterThan(-3, spiral.Offset.X);
@@ -44,9 +46,11 @@ public class SquareSpiral {
       first.Add(spiral.SquareOffset);
       spiral.Next();
     }
-    CollectionAssert.AreEqual(
-        new Vec2i[] { new(0, 0), new(1, 0), new(1, 1), new(0, 1), new(-1, 1),
-                      new(-1, 0), new(-1, -1), new(0, -1), new(1, -1) },
+    Assert.AreSequenceEqual(
+        [
+          new(0, 0), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0),
+          new(-1, -1), new(0, -1), new(1, -1)
+        ],
         first);
   }
 

@@ -13,7 +13,7 @@ public class FlatDiskLocator {
     MemoryTerrainHeightReader reader = new();
     Real.TerrainSurvey survey = new(reader);
 
-    int center = (int)(GlobalConstants.ChunkSize * 1.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 1.5);
     Real.FlatDiskLocator locator =
         new(Framework.Api.Logger, survey, new(center, center),
             GlobalConstants.ChunkSize / 2, 1, 1, 1.0);
@@ -41,7 +41,7 @@ public class FlatDiskLocator {
     MemoryTerrainHeightReader reader = new();
     Real.TerrainSurvey survey = new(reader);
 
-    int center = (int)(GlobalConstants.ChunkSize * 2.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 2.5);
     Real.FlatDiskLocator locator =
         new(Framework.Api.Logger, survey, new(center, center),
             GlobalConstants.ChunkSize / 2, 1, 1, 1.0);
@@ -82,7 +82,7 @@ public class FlatDiskLocator {
     MemoryTerrainHeightReader reader = new();
     Real.TerrainSurvey survey = new(reader);
 
-    int center = (int)(GlobalConstants.ChunkSize * 2.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 2.5);
     Real.FlatDiskLocator locator =
         new(Framework.Api.Logger, survey, new(center, center),
             GlobalConstants.ChunkSize / 2, 0, 0, 0);
@@ -122,7 +122,7 @@ public class FlatDiskLocator {
     MemoryTerrainHeightReader reader = new();
     Real.TerrainSurvey survey = new(reader);
 
-    int center = (int)(GlobalConstants.ChunkSize * 1.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 1.5);
     Real.FlatDiskLocator locator =
         new(Framework.Api.Logger, survey, new(center, center),
             GlobalConstants.ChunkSize / 2, 1, 1, 1.0);

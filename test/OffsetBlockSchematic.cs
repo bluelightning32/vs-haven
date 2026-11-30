@@ -1,3 +1,5 @@
+using Haven.Test.Util;
+
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
@@ -55,11 +57,13 @@ public class OffsetBlockSchematic {
   /// Creates a shape with a flat top and a 1x1 spindle below it. The shape
   /// looks a T from the side.
   /// </summary>
-  /// <param name="spindleHeight"></param>
   /// <param name="radius">the number of blocks (measured in manhattan distance)
   /// in each direction beyond the spindle. A value of 0 creates a 1x1
-  /// top.</param> <param name="topHeight"></param> <param
-  /// name="offsetY"></param> <returns></returns>
+  /// top.</param>
+  /// <param name="spindleHeight"></param>
+  /// <param name="topHeight"></param>
+  /// <param name="offsetY"></param>
+  /// <returns></returns>
   public static Real.OffsetBlockSchematic
   CreateGraniteTop(int radius, int spindleHeight, int topHeight, int offsetY) {
     Block granite =
@@ -145,7 +149,7 @@ public class OffsetBlockSchematic {
 
   [TestMethod]
   public void AutoConfigureProbesCornersAndMid() {
-    int sideLen = Real.OffsetBlockSchematic.AutoProbeSpacing + 2;
+    const int sideLen = Real.OffsetBlockSchematic.AutoProbeSpacing + 2;
     Real.OffsetBlockSchematic box = CreateGraniteBox(sideLen, 1, sideLen, 0);
     box.AutoConfigureProbes(Framework.Api.World);
     (int, int)[] expectedPositions = [
@@ -167,34 +171,36 @@ public class OffsetBlockSchematic {
         YEnd = 1,
       });
     }
-    CollectionAssert.AreEquivalent(expected, box.Probes);
+    Assert.AreSequenceEqual(
+        expected, box.Probes,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
   public void AutoConfigureProbesNeg1YOffset() {
     Real.OffsetBlockSchematic box = CreateGraniteBox(1, 1, 1, -1);
     box.AutoConfigureProbes(Framework.Api.World);
-    CollectionAssert.AreEquivalent(
-        new TerrainProbe[] { new() { X = 0, Z = 0, YMin = -2, YEnd = 0 } },
-        box.Probes);
+    Assert.AreSequenceEqual(
+        [new() { X = 0, Z = 0, YMin = -2, YEnd = 0 }], box.Probes,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
   public void AutoConfigureProbesTallNeg2YOffset() {
     Real.OffsetBlockSchematic box = CreateGraniteBox(1, 3, 1, -2);
     box.AutoConfigureProbes(Framework.Api.World);
-    CollectionAssert.AreEquivalent(
-        new TerrainProbe[] { new() { X = 0, Z = 0, YMin = -3, YEnd = 1 } },
-        box.Probes);
+    Assert.AreSequenceEqual(
+        [new() { X = 0, Z = 0, YMin = -3, YEnd = 1 }], box.Probes,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
   public void AutoConfigureProbesPos2YOffset() {
     Real.OffsetBlockSchematic box = CreateGraniteBox(1, 1, 1, 2);
     box.AutoConfigureProbes(Framework.Api.World);
-    CollectionAssert.AreEquivalent(
-        new TerrainProbe[] { new() { X = 0, Z = 0, YMin = -1, YEnd = 0 } },
-        box.Probes);
+    Assert.AreSequenceEqual(
+        [new() { X = 0, Z = 0, YMin = -1, YEnd = 0 }], box.Probes,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
@@ -217,7 +223,9 @@ public class OffsetBlockSchematic {
       });
     }
     expected.Add(new() { X = 1, Z = 1, YMin = -1, YEnd = 2 });
-    CollectionAssert.AreEquivalent(expected, top.Probes);
+    Assert.AreSequenceEqual(
+        expected, top.Probes,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
@@ -239,7 +247,9 @@ public class OffsetBlockSchematic {
         YEnd = 1,
       });
     }
-    CollectionAssert.AreEquivalent(expected, top.Probes);
+    Assert.AreSequenceEqual(
+        expected, top.Probes,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
@@ -422,9 +432,10 @@ public class OffsetBlockSchematic {
     Real.OffsetBlockSchematic copy =
         SerializerUtil.Deserialize<Real.OffsetBlockSchematic>(data);
     Assert.AreEqual(box.OffsetY, copy.OffsetY);
-    CollectionAssert.AreEquivalent(
+    Assert.AreSequenceEqual(
         box.GetJustPositions(new BlockPos(0, 0, 0)),
-        copy.GetJustPositions(new BlockPos(0, 0, 0)));
+        copy.GetJustPositions(new BlockPos(0, 0, 0)),
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]

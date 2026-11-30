@@ -10,7 +10,7 @@ namespace Haven;
 /// scheduled time is reached. The time unit for the schedule is in game hours.
 /// </summary>
 public class CallbackScheduler : IDisposable {
-  private readonly SortedSet<Tuple<double, Action<double>>> _schedule = new();
+  private readonly SortedSet<Tuple<double, Action<double>>> _schedule = [];
   ICoreAPI _api = null;
   private long _tickListener = -1;
 

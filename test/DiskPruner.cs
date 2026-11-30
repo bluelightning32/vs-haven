@@ -1,4 +1,5 @@
 using Haven.BlockEntityBehaviors;
+using Haven.Test.Util;
 
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;

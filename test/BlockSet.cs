@@ -8,7 +8,7 @@ using Real = global::Haven;
 public class BlockSet {
   [TestMethod]
   public void Deserialize() {
-    string json = @"{
+    const string json = @"{
       ""includeReplaceable"": 301,
       ""include"": {
         ""game:egg-*"": 1
@@ -28,7 +28,7 @@ public class BlockSet {
 
   [TestMethod]
   public void MergeLists() {
-    string json1 = @"{
+    const string json1 = @"{
       ""include"": {
         ""asset1"": 1,
         ""asset2"": 1,
@@ -40,7 +40,7 @@ public class BlockSet {
         ""asset3"": 3
       },
     }";
-    string json2 = @"{
+    const string json2 = @"{
       ""include"": {
         ""asset2"": 2,
         ""asset3"": 1,
@@ -68,13 +68,13 @@ public class BlockSet {
 
   [TestMethod]
   public void MergeReplaceable() {
-    string json1 = @"{
+    const string json1 = @"{
       ""includeReplaceable"": 100
     }";
-    string json2 = @"{
+    const string json2 = @"{
       ""includeReplaceable"": 50
     }";
-    string json3 = @"{
+    const string json3 = @"{
       ""includeReplaceable"": 200
     }";
     Real.BlockSet blockSet1 = JsonUtil.ToObject<Real.BlockSet>(json1, "haven");
@@ -87,7 +87,7 @@ public class BlockSet {
 
   [TestMethod]
   public void Resolve() {
-    string json = @"{
+    const string json = @"{
       ""includeReplaceable"": 6000,
       ""include"": {
         ""rock-andesite"": 2,

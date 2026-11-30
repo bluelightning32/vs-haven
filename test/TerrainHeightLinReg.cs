@@ -70,7 +70,7 @@ public class TerrainHeightLinReg {
   public void NoSamples() {
     Real.TerrainHeightLinReg linReg = new();
     // Just make sure it doesn't crash.
-    (double intercept, double xparam, double zparam) = linReg.Beta;
+    (double _, double _, double _) = linReg.Beta;
     double _ = linReg.Mean;
 
     Assert.AreEqual(0, linReg.PopulationVariance);

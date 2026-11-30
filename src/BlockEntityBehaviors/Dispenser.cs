@@ -128,7 +128,7 @@ public class Dispenser : BlockEntityBehavior {
     ITreeAttribute renewalTree =
         tree.GetOrAddTreeAttribute("renewalTimeByPlayer");
     double now = Api.World.Calendar.TotalHours;
-    List<string> toRemove = new();
+    List<string> toRemove = [];
     lock (_renewalTimeByPlayer) {
       foreach (KeyValuePair<string, RenewalTime> renewal in
                    _renewalTimeByPlayer) {

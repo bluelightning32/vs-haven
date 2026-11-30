@@ -38,7 +38,7 @@ public class MatchResolver {
   private IReadOnlyDictionary<string, List<Item>> ItemVariantsByPrefix {
     get {
       if (_itemVariantsByPrefix == null) {
-        _itemVariantsByPrefix = new();
+        _itemVariantsByPrefix = [];
         foreach (Item item in Resolver.Items) {
           if (item.Code == null) {
             // ServerSystemBlockSimulation loads the items list with 4000
@@ -50,7 +50,7 @@ public class MatchResolver {
             string first = item.Code.Path[..variantStart];
             if (!_itemVariantsByPrefix.TryGetValue(first,
                                                    out List<Item> items)) {
-              items = new();
+              items = [];
               _itemVariantsByPrefix.Add(first, items);
             }
             items.Add(item);
@@ -65,9 +65,7 @@ public class MatchResolver {
     get {
       if (_allItems == null) {
         _allItems = Resolver.Items as IReadOnlyList<Item>;
-        if (_allItems == null) {
-          _allItems = new ListAdapter<Item>(Resolver.Items);
-        }
+        _allItems ??= new ListAdapter<Item>(Resolver.Items);
       }
       return _allItems;
     }
@@ -77,9 +75,7 @@ public class MatchResolver {
     get {
       if (_allBlocks == null) {
         _allBlocks = Resolver.Blocks as IReadOnlyList<Block>;
-        if (_allBlocks == null) {
-          _allBlocks = new ListAdapter<Block>(Resolver.Blocks);
-        }
+        _allBlocks ??= new ListAdapter<Block>(Resolver.Blocks);
       }
       return _allBlocks;
     }
@@ -91,7 +87,7 @@ public class MatchResolver {
   private IReadOnlyDictionary<string, List<Block>> BlockVariantsByPrefix {
     get {
       if (_blockVariantsByPrefix == null) {
-        _blockVariantsByPrefix = new();
+        _blockVariantsByPrefix = [];
         foreach (Block block in Resolver.Blocks) {
           if (block.Code == null) {
             // Skip unknown blocks (the question mark blocks from deleting mods
@@ -103,7 +99,7 @@ public class MatchResolver {
             string first = block.Code.Path[..variantStart];
             if (!_blockVariantsByPrefix.TryGetValue(first,
                                                     out List<Block> blocks)) {
-              blocks = new();
+              blocks = [];
               _blockVariantsByPrefix.Add(first, blocks);
             }
             blocks.Add(block);
@@ -183,7 +179,7 @@ public class MatchResolver {
     if (!ItemVariantsByPrefix.TryGetValue(firstPart, out List<Item> search)) {
       return Array.Empty<Item>();
     }
-    List<Item> result = new();
+    List<Item> result = [];
     foreach (Item item in search) {
       if (WildcardUtil.Match(wildcard, item.Code)) {
         result.Add(item);
@@ -213,7 +209,7 @@ public class MatchResolver {
     if (!BlockVariantsByPrefix.TryGetValue(firstPart, out List<Block> search)) {
       return Array.Empty<Block>();
     }
-    List<Block> result = new();
+    List<Block> result = [];
     foreach (Block block in search) {
       if (WildcardUtil.Match(wildcard, block.Code)) {
         result.Add(block);

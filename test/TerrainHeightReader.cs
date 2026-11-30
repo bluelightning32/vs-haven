@@ -1,3 +1,5 @@
+using Haven.Test.Util;
+
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
@@ -25,10 +27,10 @@ public class TerrainHeightReader {
                       .GetHeights(_server.World.BlockAccessor,
                                   Framework.UnloadedMapChunkX,
                                   Framework.UnloadedMapChunkZ));
-    CollectionAssert.AreEquivalent(
-        new Vec3i[] { new(Framework.UnloadedMapChunkX, 0,
-                          Framework.UnloadedMapChunkZ) },
-        loader.Requested.ToList());
+    Assert.AreSequenceEqual(
+        [new(Framework.UnloadedMapChunkX, 0, Framework.UnloadedMapChunkZ)],
+        loader.Requested.ToList(),
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
@@ -45,7 +47,8 @@ public class TerrainHeightReader {
     Real.TerrainHeightReader reader = new(loader, true);
     Assert.IsNotNull(((ITerrainHeightReader)reader)
                          .GetHeights(_server.World.BlockAccessor, 0, 0));
-    CollectionAssert.AreEquivalent(Array.Empty<Vec2i>(),
-                                   loader.Requested.ToList());
+    Assert.AreSequenceEqual(
+        Array.Empty<Vec2i>(), loader.Requested.ToList(),
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 }

@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 
-namespace Haven.Test;
+namespace Haven.Test.Util;
 
 // This class allows the Vintagestory dlls to be loaded from $(VINTAGE_STORY).
 public static class AddVintageStoryPath {

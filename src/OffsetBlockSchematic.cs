@@ -184,8 +184,7 @@ public class OffsetBlockSchematic : BlockSchematic {
   }
 
   public Cuboidi GetOffsetBoundingBox(BlockPos startPos) {
-    Cuboidi result =
-        new Cuboidi(startPos, startPos.AddCopy(SizeX, SizeY, SizeZ));
+    Cuboidi result = new(startPos, startPos.AddCopy(SizeX, SizeY, SizeZ));
     result.Y1 += OffsetY;
     result.Y2 += OffsetY;
     return result;

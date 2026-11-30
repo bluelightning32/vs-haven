@@ -22,7 +22,7 @@ public class Structure {
     Assert.IsGreaterThanOrEqualTo(1, stone.Count.avg - stone.Count.var);
     NormalRandom rand = new(0);
     List<Real.OffsetBlockSchematic> schematics =
-        stone.Select(Framework.Api.World, rand).ToList();
+        [..stone.Select(Framework.Api.World, rand)];
     Assert.IsGreaterThanOrEqualTo(1, schematics.Count);
   }
 
@@ -34,7 +34,7 @@ public class Structure {
     stone.Count.var = 0.5f;
     NormalRandom rand = new(0);
     int count = 0;
-    int attempts = 10;
+    const int attempts = 10;
     for (int i = 0; i < attempts; ++i) {
       count += stone.Select(Framework.Api.World, rand).Count();
     }

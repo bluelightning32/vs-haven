@@ -9,8 +9,7 @@ namespace Haven.EntityBehaviors;
 /// a haven safe zone.
 /// </summary>
 public class SafeZone : EntityBehavior {
-  private readonly BlockPos lastUpdate =
-      new BlockPos(0, 0, 0, Dimensions.NormalWorld);
+  private readonly BlockPos lastUpdate = new(0, 0, 0, Dimensions.NormalWorld);
   private readonly HavenSystem _system;
   private bool _wasInSafeZone = false;
 

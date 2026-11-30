@@ -397,7 +397,7 @@ public class PlotRing {
     int y = reader.GetHeight(world.BlockAccessor, new Vec2i(x, z)) + 1;
     Block labeledChest =
         world.GetBlock(AssetLocation.Create("labeledchest-east"));
-    BlockPos chestPos = new BlockPos(x, y, z, havenCenter.dimension);
+    BlockPos chestPos = new(x, y, z, havenCenter.dimension);
     world.BlockAccessor.SetBlock(labeledChest.Id, chestPos);
     BlockEntity entity = world.BlockAccessor.GetBlockEntity(chestPos);
     TreeAttribute tree = new();

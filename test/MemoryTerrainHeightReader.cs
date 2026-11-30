@@ -60,7 +60,7 @@ public class MemoryTerrainHeightReader : ITerrainHeightReader {
   }
 
   public void SetSolid(int x, int z, bool solid) {
-    (ushort[] heights, bool[] solids) = GetOrCreateChunkData(
+    (ushort[] _, bool[] solids) = GetOrCreateChunkData(
         x / GlobalConstants.ChunkSize, z / GlobalConstants.ChunkSize);
     solids[x % GlobalConstants.ChunkSize +
            z % GlobalConstants.ChunkSize * GlobalConstants.ChunkSize] = solid;

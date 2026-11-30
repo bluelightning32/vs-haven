@@ -1,3 +1,5 @@
+using Haven.Test.Util;
+
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
 using Vintagestory.Server;
@@ -35,7 +37,9 @@ public class ChunkLoader {
     _server.ProcessMainThreadTasks();
 
     Assert.AreEqual(1, callbackCalled);
-    CollectionAssert.AreEquivalent(new[] { chunk }, loaded);
+    Assert.AreSequenceEqual(
+        [chunk], loaded,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
@@ -68,6 +72,8 @@ public class ChunkLoader {
     _server.ProcessMainThreadTasks();
 
     Assert.AreEqual(1, callbackCalled);
-    CollectionAssert.AreEquivalent(new[] { chunk0, chunk1 }, loaded);
+    Assert.AreSequenceEqual(
+        [chunk0, chunk1], loaded,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 }

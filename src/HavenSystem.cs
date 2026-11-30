@@ -39,7 +39,7 @@ public class HavenSystem : ModSystem {
   public readonly CallbackScheduler Scheduler = new();
 
   private IBlockAccessorRevertable _revertable = null;
-  private List<HavenRegionIntersection> _revertableRegistrations = [];
+  private readonly List<HavenRegionIntersection> _revertableRegistrations = [];
   private HavenGenerator _activeRevertableGenerator = null;
   private IChunkLoader _loader = null;
   private PrunedTerrainHeightReader _terrain = null;
@@ -539,11 +539,11 @@ public class HavenSystem : ModSystem {
     }
   }
 
-  private void
+  static private void
   ApplyUpdatesForRegion(IMapRegion region,
                         List<HavenRegionIntersection> intersections,
                         List<HavenRegionIntersectionUpdate> updates) {
-    Dictionary<BlockPos, HavenRegionIntersection> updatesDict = new();
+    Dictionary<BlockPos, HavenRegionIntersection> updatesDict = [];
     List<HavenRegionIntersection> newIntersections = [];
     foreach (HavenRegionIntersectionUpdate update in updates) {
       if (update.OldCenter != null) {
@@ -575,9 +575,10 @@ public class HavenSystem : ModSystem {
     region.SetModdata("haven:intersections", intersections);
   }
 
-  private void ApplyUpdatesForRegion(IMapRegion region, List<Haven> havens,
-                                     List<HavenUpdate> updates) {
-    Dictionary<BlockPos, Haven> updatesDict = new();
+  static private void ApplyUpdatesForRegion(IMapRegion region,
+                                            List<Haven> havens,
+                                            List<HavenUpdate> updates) {
+    Dictionary<BlockPos, Haven> updatesDict = [];
     List<Haven> newHavens = [];
     foreach (HavenUpdate update in updates) {
       if (update.OldCenter != null) {
@@ -698,8 +699,7 @@ public class HavenSystem : ModSystem {
         } else {
           // BlockBehaviorRightClickPickup triggers this access check when
           // picking up a stone.
-          string error =
-              TestUseBlock(intersection, haven, player, blockSel.Position);
+          string error = TestUseBlock(haven, player, blockSel.Position);
           if (error != null) {
             claimant = error;
             return EnumWorldAccessResponse.DeniedByMod;
@@ -707,7 +707,7 @@ public class HavenSystem : ModSystem {
           return input;
         }
       } else {
-        string error = TestBlockBreak(intersection, haven, player, blockSel);
+        string error = TestBlockBreak(haven, player, blockSel);
         if (error != null) {
           claimant = error;
           return EnumWorldAccessResponse.DeniedByMod;
@@ -715,8 +715,7 @@ public class HavenSystem : ModSystem {
         return input;
       }
     } else if (accessType == EnumBlockAccessFlags.Use) {
-      string error =
-          TestUseBlock(intersection, haven, player, blockSel.Position);
+      string error = TestUseBlock(haven, player, blockSel.Position);
       if (error != null) {
         claimant = error;
         return EnumWorldAccessResponse.DeniedByMod;
@@ -772,8 +771,7 @@ public class HavenSystem : ModSystem {
     return defaultError;
   }
 
-  private string TestBlockBreak(HavenRegionIntersection intersection,
-                                Haven haven, IPlayer player,
+  private string TestBlockBreak(Haven haven, IPlayer player,
                                 BlockSelection blockSel) {
     string defaultError = "custommessage-haven";
     if (haven != null) {
@@ -799,11 +797,9 @@ public class HavenSystem : ModSystem {
           defaultError = "custommessage-haven-plot-border";
         }
       }
-      if (blockSel.Block == null) {
-        // The caller often does not fill in Block. So double check that
-        // there really isn't a block at that location.
-        blockSel.Block = _api.World.BlockAccessor.GetBlock(blockSel.Position);
-      }
+      // The caller often does not fill in Block. So double check that
+      // there really isn't a block at that location.
+      blockSel.Block ??= _api.World.BlockAccessor.GetBlock(blockSel.Position);
       if (blockSel.Block != null) {
         EnumHandling handled = EnumHandling.PassThrough;
         Blocks.Delegate.WalkBlockBehaviors(
@@ -817,14 +813,13 @@ public class HavenSystem : ModSystem {
                 }
               }
             },
-            (Block block, ref EnumHandling handled) => {}, ref handled);
+            (Block _, ref EnumHandling _) => {}, ref handled);
       }
     }
     return defaultError;
   }
 
-  private string TestUseBlock(HavenRegionIntersection intersection, Haven haven,
-                              IPlayer player, BlockPos position) {
+  private string TestUseBlock(Haven haven, IPlayer player, BlockPos position) {
     if (haven == null) {
       return "custommessage-haven";
     }

@@ -18,7 +18,9 @@ public class PlotRing {
     byte[] data = SerializerUtil.Serialize(ring);
     Real.PlotRing copy = SerializerUtil.Deserialize<Real.PlotRing>(data);
 
-    CollectionAssert.AreEquivalent(ring.Plots, copy.Plots);
+    Assert.AreSequenceEqual(
+        ring.Plots, copy.Plots,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
@@ -59,7 +61,7 @@ public class PlotRing {
 
   [TestMethod]
   public void PlotSizeNoBorder() {
-    int expectedBlocksPerPlot = 10;
+    const int expectedBlocksPerPlot = 10;
     Real.PlotRing ring = Real.PlotRing.Create(10, 20, 0, expectedBlocksPerPlot);
     double ringArea = Math.PI * ((ring.HoleRadius + ring.Width) *
                                      (ring.HoleRadius + ring.Width) -
@@ -80,7 +82,7 @@ public class PlotRing {
     int z2 = int.MinValue;
     for (int z = box.Y1 - 2; z < box.Y2 + 2; ++z) {
       for (int x = box.X1 - 2; x < box.X2 + 2; ++x) {
-        (Real.PlotRing foundRing, int foundPlot) = haven.GetPlot(
+        (Real.PlotRing _, int foundPlot) = haven.GetPlot(
             new BlockPos(x, center.Y, z, center.dimension), 10, 10);
         Assert.AreEqual(foundPlot == plot,
                         ring.IsInPlot(center.X, center.Z, plot, x, z));

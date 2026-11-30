@@ -13,11 +13,11 @@ public class TerrainSurvey {
     MemoryTerrainHeightReader reader = new();
 
     Real.TerrainSurvey survey = new(reader);
-    int center = (int)(GlobalConstants.ChunkSize * 1.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 1.5);
     bool incomplete = false;
     TerrainStats stats = survey.GetDiskStats(null, new Vec2i(center, center),
                                              GlobalConstants.ChunkSize / 2,
-                                             out int area, ref incomplete);
+                                             out int _, ref incomplete);
     Assert.IsTrue(incomplete);
     Assert.AreEqual(0, stats.SolidCount);
     Assert.AreEqual(0, stats.Roughness);
@@ -62,7 +62,7 @@ public class TerrainSurvey {
     reader.FillChunk(1, 1, diskHeight, 1, 1);
 
     Real.TerrainSurvey survey = new(reader);
-    int center = (int)(GlobalConstants.ChunkSize * 1.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 1.5);
     bool incomplete = false;
     // A disk of radius 1 covers 5 blocks in this shape:
     //   x
@@ -75,7 +75,7 @@ public class TerrainSurvey {
     Assert.AreEqual(5, stats.SolidCount);
     Assert.AreEqual(5, area);
     Assert.AreEqual(GetDiskExpectedArea(1), stats.SolidCount);
-    int chunkCenter = GlobalConstants.ChunkSize / 2;
+    const int chunkCenter = GlobalConstants.ChunkSize / 2;
     Assert.AreEqual(5 * diskHeight + 2 * (chunkCenter - 1) + 6 * chunkCenter +
                         2 * (chunkCenter + 1),
                     stats.SumHeight);
@@ -119,7 +119,7 @@ public class TerrainSurvey {
     }
 
     Real.TerrainSurvey survey = new(reader);
-    int center = (int)(GlobalConstants.ChunkSize * 1.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 1.5);
     for (int zOffset = 0; zOffset < 2 * GlobalConstants.ChunkSize; ++zOffset) {
       bool incomplete = false;
       // A disk of radius 1 covers 5 blocks in this shape:
@@ -147,7 +147,7 @@ public class TerrainSurvey {
   /// </summary>
   /// <param name="radius"></param>
   /// <returns></returns>
-  private int GetDiskExpectedArea(int radius) {
+  static private int GetDiskExpectedArea(int radius) {
     int count = 0;
     for (int z = 0; z <= 2 * radius; ++z) {
       for (int x = 0; x <= 2 * radius; ++x) {
@@ -175,7 +175,7 @@ public class TerrainSurvey {
     }
 
     Real.TerrainSurvey survey = new(reader);
-    int center = (int)(GlobalConstants.ChunkSize * 1.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 1.5);
     bool incomplete = false;
     TerrainStats stats = survey.GetDiskStats(null, new Vec2i(center, center),
                                              GlobalConstants.ChunkSize / 2,
@@ -200,7 +200,7 @@ public class TerrainSurvey {
     }
 
     Real.TerrainSurvey survey = new(reader);
-    int center = GlobalConstants.ChunkSize * 2;
+    const int center = GlobalConstants.ChunkSize * 2;
     bool incomplete = false;
     TerrainStats stats = survey.GetDiskStats(null, new Vec2i(center, center),
                                              GlobalConstants.ChunkSize / 2,
@@ -224,7 +224,7 @@ public class TerrainSurvey {
     }
 
     Real.TerrainSurvey survey = new(reader);
-    int center = (int)(GlobalConstants.ChunkSize * 2.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 2.5);
     bool incomplete = false;
     TerrainStats stats = survey.GetDiskStats(null, new Vec2i(center, center),
                                              GlobalConstants.ChunkSize,
@@ -272,7 +272,7 @@ public class TerrainSurvey {
     reader.FillChunk(1, 1, diskHeight, 1, 1);
 
     Real.TerrainSurvey survey = new(reader);
-    int center = (int)(GlobalConstants.ChunkSize * 1.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 1.5);
     bool incomplete = false;
     // A annulus of [0,1] covers 4 blocks in this shape:
     //   x
@@ -284,7 +284,7 @@ public class TerrainSurvey {
     Assert.IsFalse(incomplete);
     Assert.AreEqual(4, stats.SolidCount);
     Assert.AreEqual(4, area);
-    int chunkCenter = GlobalConstants.ChunkSize / 2;
+    const int chunkCenter = GlobalConstants.ChunkSize / 2;
     Assert.AreEqual(4 * diskHeight + 2 * (chunkCenter - 1) + 4 * chunkCenter +
                         2 * (chunkCenter + 1),
                     stats.SumHeight);
@@ -300,7 +300,7 @@ public class TerrainSurvey {
     reader.FillChunk(1, 1, diskHeight, 1, 1);
 
     Real.TerrainSurvey survey = new(reader);
-    int center = (int)(GlobalConstants.ChunkSize * 1.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 1.5);
     bool incomplete = false;
     // A annulus of [1,2] covers 4 blocks in this shape:
     //     x
@@ -360,9 +360,9 @@ public class TerrainSurvey {
     }
     Real.TerrainSurvey survey = new(reader);
 
-    int center = (int)(GlobalConstants.ChunkSize * 2.5);
-    int radius = GlobalConstants.ChunkSize * 2;
-    int holeRadius = GlobalConstants.ChunkSize * 2 - 1;
+    const int center = (int)(GlobalConstants.ChunkSize * 2.5);
+    const int radius = GlobalConstants.ChunkSize * 2;
+    const int holeRadius = GlobalConstants.ChunkSize * 2 - 1;
     for (int offset = 0; offset < GlobalConstants.ChunkSize; ++offset) {
       bool incomplete = false;
       TerrainStats annulusStats = survey.GetAnnulusStats(
@@ -385,9 +385,9 @@ public class TerrainSurvey {
     }
     Real.TerrainSurvey survey = new(reader);
 
-    int center = (int)(GlobalConstants.ChunkSize * 2.5);
-    int radius = GlobalConstants.ChunkSize * 2;
-    int holeRadius = 1;
+    const int center = (int)(GlobalConstants.ChunkSize * 2.5);
+    const int radius = GlobalConstants.ChunkSize * 2;
+    const int holeRadius = 1;
     for (int offset = 0; offset < GlobalConstants.ChunkSize; ++offset) {
       bool incomplete = false;
       TerrainStats annulusStats = survey.GetAnnulusStats(
@@ -410,13 +410,12 @@ public class TerrainSurvey {
     }
     Real.TerrainSurvey survey = new(reader);
 
-    int center = (int)(GlobalConstants.ChunkSize * 2.5);
+    const int center = (int)(GlobalConstants.ChunkSize * 2.5);
     Dictionary<int, int> areaByRadius = [];
     for (int radius = 0; radius <= GlobalConstants.ChunkSize * 2; ++radius) {
       bool incomplete = false;
-      TerrainStats diskStats =
-          survey.GetDiskStats(null, new Vec2i(center, center), radius,
-                              out int diskArea, ref incomplete);
+      survey.GetDiskStats(null, new Vec2i(center, center), radius,
+                          out int diskArea, ref incomplete);
       Assert.IsFalse(incomplete);
       areaByRadius.Add(radius, diskArea);
       for (int holeRadius = 0; holeRadius <= radius; ++holeRadius) {
