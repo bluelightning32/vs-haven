@@ -53,7 +53,7 @@ public class PlotRing {
   /// currently unowned.
   /// </summary>
   [ProtoMember(5)]
-  public readonly Plot[] Plots = Array.Empty<Plot>();
+  public readonly Plot[] Plots = [];
   [ProtoMember(6)]
   public int UseablePlots;
 
@@ -144,9 +144,11 @@ public class PlotRing {
   /// Marks the plot as owned if possible
   /// </summary>
   /// <param name="index">the plot index, or -1 if the caller accidentally tried
-  /// to claim a border</param> <param name="ownerUID"></param> <param
-  /// name="langCode"></param> <returns>null if the ownership request succeeded,
-  /// or otherwise an error message</returns>
+  /// to claim a border</param>
+  /// <param name="ownerUID"></param>
+  /// <param name="ownerName"></param>
+  /// <returns>null if the ownership request succeeded, or otherwise an error
+  /// message</returns>
   public string ClaimPlot(int index, string ownerUID, string ownerName) {
     if (index < 0) {
       return "haven:cannot-claim-border";
@@ -182,8 +184,7 @@ public class PlotRing {
             new Vec3d(plot.ChestPos.X, plot.ChestPos.Y + 1, plot.ChestPos.Z));
       } else {
         HavenSystem.Logger.Error(
-            "Plot chest is missing IBlockEntityContainer {0} {1}.",
-            plot.ChestPos);
+            "Plot chest is missing IBlockEntityContainer {0}.", plot.ChestPos);
       }
       accessor.SetBlock(0, plot.ChestPos);
       plot.ChestPos = null;

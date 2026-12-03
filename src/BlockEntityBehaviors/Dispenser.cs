@@ -51,16 +51,18 @@ public struct RenewalTime : IEquatable<RenewalTime> {
 /// </summary>
 public class Dispenser : BlockEntityBehavior {
   /// <summary>
-  /// Dictionary of player uid string to renewal time in hours.
-  ///
+  /// <para>Dictionary of player uid string to renewal time in hours.</para>
+  /// <para>
   /// This dictionary contains the players for which the dispener may be
   /// depleted. If the player is not in this dictionary, then the block is
   /// harvestable for them. If the player is in the dictionary, then the block
   /// is harvestable if the current game hour time is greater than the value in
   /// the dictionary.
-  ///
+  /// </para>
+  /// <para>
   /// This is accessed from both the main thread and the render thread. So lock
   /// it before accessing it.
+  /// </para>
   /// </summary>
   readonly Dictionary<string, RenewalTime> _renewalTimeByPlayer = [];
   readonly BlockBehaviors.Dispenser _blockBehavior = null;
@@ -190,8 +192,7 @@ public class Dispenser : BlockEntityBehavior {
     }
     float ripeness =
         (float)((now - renewal.Start) / (renewal.Ready - renewal.Start));
-    ripeness = Math.Clamp(ripeness, 0.0F, 1.0F);
-    return ripeness;
+    return Math.Clamp(ripeness, 0.0F, 1.0F);
   }
 
   public float GetRipeness(string player) {

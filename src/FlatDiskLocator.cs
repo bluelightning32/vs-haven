@@ -10,15 +10,18 @@ namespace Haven;
 
 interface IWorldGenerator {
   /// <summary>
+  /// <para>
   /// Generate as much of the world as possible. If the method returns false,
   /// then call it again when more chunks are loaded (especially if the
   /// generator asks to load more chunks through other interfaces). Any extra
   /// calls after the generator is complete are no-ops.
-  ///
+  /// </para>
+  /// <para>
   /// On any given generator instance, the caller is responsible for only
   /// calling this from one thread at a time. It may be called from the main
   /// thread with the default accessor and from the world generation thread with
   /// the world generation accessor.
+  /// </para>
   /// </summary>
   /// <param name="accessor"></param>
   /// <returns>
@@ -46,9 +49,6 @@ interface IWorldGenerator {
 /// </summary>
 [ProtoContract]
 public class FlatDiskLocator : IWorldGenerator {
-  [ProtoMember(1)]
-  private readonly Vec2i _start;
-
   [ProtoMember(2)]
   private readonly int _radius;
 
@@ -66,9 +66,6 @@ public class FlatDiskLocator : IWorldGenerator {
   /// </summary>
   [ProtoMember(5)]
   private readonly double _minSolid;
-
-  [ProtoMember(6)]
-  private bool _done = false;
   [ProtoMember(7)]
   private int _y = 0;
 
@@ -97,7 +94,7 @@ public class FlatDiskLocator : IWorldGenerator {
                          double maxRoughnessArea, double minSolid) {
     _logger = logger;
     _terrain = terrain;
-    _start = start.Copy();
+    Center2D = start.Copy();
     _radius = radius;
     double perimeter = Math.Tau * radius;
     int estimatedArea = (int)(Math.PI * radius * radius);
@@ -121,8 +118,9 @@ public class FlatDiskLocator : IWorldGenerator {
     _terrain = terrain;
   }
 
+  [field:ProtoMember(1)]
   public Vec2i Center2D {
-    get { return _start + _searchOffset.SquareOffset * (_radius / 4); }
+    get { return field + _searchOffset.SquareOffset * (_radius / 4); }
   }
 
   public BlockPos Center {
@@ -132,17 +130,18 @@ public class FlatDiskLocator : IWorldGenerator {
     }
   }
 
+  [field:ProtoMember(6)]
   public bool Done {
-    get { return _done; }
-  }
+    get; private set;
+  } = false;
 
   public bool Generate(IBlockAccessor accessor) {
-    if (_done) {
+    if (Done) {
       return true;
     }
-    while (!_done) {
+    while (!Done) {
       if (IsGoodLocation(accessor, out bool incomplete)) {
-        _done = true;
+        Done = true;
         break;
       }
       if (incomplete) {
@@ -150,7 +149,7 @@ public class FlatDiskLocator : IWorldGenerator {
       }
       _searchOffset.Next();
       if (Failed) {
-        _done = true;
+        Done = true;
         break;
       }
     }

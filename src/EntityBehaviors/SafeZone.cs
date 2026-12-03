@@ -8,14 +8,12 @@ namespace Haven.EntityBehaviors;
 /// Sets the animalSeekingRange stat to a negative value while the entity is in
 /// a haven safe zone.
 /// </summary>
-public class SafeZone : EntityBehavior {
-  private readonly BlockPos lastUpdate = new(0, 0, 0, Dimensions.NormalWorld);
-  private readonly HavenSystem _system;
+public class SafeZone(Entity entity) : EntityBehavior
+(entity) {
+  private readonly BlockPos _lastUpdate = new(0, 0, 0, Dimensions.NormalWorld);
+  private readonly HavenSystem _system =
+      HavenSystem.GetSystem(entity.Api.ModLoader);
   private bool _wasInSafeZone = false;
-
-  public SafeZone(Entity entity) : base(entity) {
-    _system = HavenSystem.GetSystem(entity.Api.ModLoader);
-  }
 
   public override string PropertyName() { return "safeZone"; }
 
@@ -25,15 +23,15 @@ public class SafeZone : EntityBehavior {
     int curY = (int)entity.Pos.Y;
     int curZ = (int)entity.Pos.Z;
     int curDim = entity.Pos.Dimension;
-    if (lastUpdate.X == curX && lastUpdate.Y == curY && lastUpdate.Z == curZ &&
-        lastUpdate.dimension == curDim) {
+    if (_lastUpdate.X == curX && _lastUpdate.Y == curY &&
+        _lastUpdate.Z == curZ && _lastUpdate.dimension == curDim) {
       // The entity is still at the same position. Do not update the stats.
       return;
     }
-    lastUpdate.Set(curX, curY, curZ);
-    lastUpdate.SetDimension(curDim);
+    _lastUpdate.Set(curX, curY, curZ);
+    _lastUpdate.SetDimension(curDim);
 
-    UpdateStats(lastUpdate);
+    UpdateStats(_lastUpdate);
   }
 
   private void UpdateStats(BlockPos pos) {
@@ -50,11 +48,11 @@ public class SafeZone : EntityBehavior {
       entity.Stats.Set("animalSeekingRange", "haven:safezone", -100);
       HavenSystem.Logger.Audit(
           "Setting animalSeekingRange to -100 for {0} at {1}", entity.GetName(),
-          lastUpdate);
+          _lastUpdate);
     } else {
       entity.Stats.Remove("animalSeekingRange", "haven:safezone");
       HavenSystem.Logger.Audit("Restoring animalSeekingRange for {0} at {1}",
-                               entity.GetName(), lastUpdate);
+                               entity.GetName(), _lastUpdate);
     }
   }
 }

@@ -22,22 +22,6 @@ public class SquareSpiral {
   public int Index { get; private set; } = 0;
 
   /// <summary>
-  /// Returns the number of blocks in a round, for a round > 0
-  /// </summary>
-  /// <param name="round"></param>
-  /// <returns></returns>
-  static private int GetRoundSize(int round) {
-    // Every round except the 0th has 8 more blocks than the previous one.
-    // 0 - 1  = 1
-    // 1 - 8  = 2*4
-    // 2 - 16 = 4*4
-    // 3 - 24 = 6*4
-    // 4 - 32 = 8*4
-    // 5 - 40 = 10*4
-    return round * 8;
-  }
-
-  /// <summary>
   /// Returns the start index of the round, for a round > 0
   /// </summary>
   /// <param name="round"></param>

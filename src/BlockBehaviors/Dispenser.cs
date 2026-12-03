@@ -19,16 +19,13 @@ namespace Haven.BlockBehaviors;
 /// break to harvest functionality will still work (with a duration depending on
 /// the block resistance) without the Delegate block class.
 /// </summary>
-public class Dispenser : BlockBehaviorHarvestable,
-                         IBlockBreaking,
-                         IHavenAccess {
+public class Dispenser(Block block) : BlockBehaviorHarvestable
+(block), IBlockBreaking, IHavenAccess {
   // Dispenser's own copy of harvestTime, because
   // BlockBehaviorHarvestable.harvestTime is private.
   private float _harvestTime;
   private NatFloat _renewalHours;
   private HarvestStateShape[] _harvestStateShapes = null;
-
-  public Dispenser(Block block) : base(block) {}
 
   public override void Initialize(JsonObject properties) {
     if (properties["harvestedBlockCode"].AsString() != null) {
@@ -46,7 +43,7 @@ public class Dispenser : BlockBehaviorHarvestable,
         properties["renewalHours"].AsObject(NatFloat.createGauss(12, 1));
     _harvestStateShapes =
         properties["harvestStateShapes"].AsArray<HarvestStateShape>(
-            Array.Empty<HarvestStateShape>(), block.Code.Domain);
+            [], block.Code.Domain);
   }
 
   public override void OnLoaded(ICoreAPI api) {
@@ -89,10 +86,9 @@ public class Dispenser : BlockBehaviorHarvestable,
     return hasMatchingTool;
   }
 
-  public override bool OnBlockInteractStart(IWorldAccessor world,
-                                            IPlayer byPlayer,
-                                            BlockSelection blockSel,
-                                            ref EnumHandling handling) {
+  public override bool OnBlockInteractStart(
+      IWorldAccessor world, IPlayer byPlayer, BlockSelection blockSel,
+      ref EnumHandling handling) {
     if (!HasRequiredTool(byPlayer)) {
       handling = EnumHandling.PreventSubsequent;
       return false;
@@ -118,9 +114,9 @@ public class Dispenser : BlockBehaviorHarvestable,
     return false;
   }
 
-  public override bool
-  OnBlockInteractStep(float secondsUsed, IWorldAccessor world, IPlayer byPlayer,
-                      BlockSelection blockSel, ref EnumHandling handled) {
+  public override bool OnBlockInteractStep(
+      float secondsUsed, IWorldAccessor world, IPlayer byPlayer,
+      BlockSelection blockSel, ref EnumHandling handled) {
     // The base method plays a sound and spawns particles.
     base.OnBlockInteractStep(secondsUsed, world, byPlayer, blockSel,
                              ref handled);
@@ -130,9 +126,9 @@ public class Dispenser : BlockBehaviorHarvestable,
     return secondsUsed < _harvestTime;
   }
 
-  public override void
-  OnBlockInteractStop(float secondsUsed, IWorldAccessor world, IPlayer byPlayer,
-                      BlockSelection blockSel, ref EnumHandling handled) {
+  public override void OnBlockInteractStop(
+      float secondsUsed, IWorldAccessor world, IPlayer byPlayer,
+      BlockSelection blockSel, ref EnumHandling handled) {
     if (secondsUsed > _harvestTime - 0.05f &&
         world.Side == EnumAppSide.Server) {
       Dispense(world, byPlayer, blockSel.Position);
@@ -197,10 +193,9 @@ public class Dispenser : BlockBehaviorHarvestable,
     handled = EnumHandling.PreventSubsequent;
   }
 
-  public override void OnBlockBroken(IWorldAccessor world, BlockPos pos,
-                                     IPlayer player,
-                                     float dropQuantityMultiplier,
-                                     ref EnumHandling handled) {
+  public override void OnBlockBroken(
+      IWorldAccessor world, BlockPos pos, IPlayer player,
+      float dropQuantityMultiplier, ref EnumHandling handled) {
     if (player.WorldData.CurrentGameMode == EnumGameMode.Creative) {
       // Fall though to the default block behavior to let the player actually
       // break the block instead of harvesting it.
@@ -249,8 +244,7 @@ public class Dispenser : BlockBehaviorHarvestable,
         next = Math.Min(next, shape.MinRipe);
       }
       if (shape.Matches(ripeness)) {
-        next = Math.Min(next, shape.EndRipe);
-        return next;
+        return Math.Min(next, shape.EndRipe);
       }
     }
     return next;

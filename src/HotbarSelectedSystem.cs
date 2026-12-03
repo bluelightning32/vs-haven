@@ -1,9 +1,10 @@
-using System;
 using System.Collections.Generic;
 
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
+
+namespace Haven;
 
 interface IHotbarSelectedListener {
   void Selected(IPlayer player, ItemStack stack);
@@ -70,7 +71,8 @@ args.FromSlot, args.ToSlot);
     NotifyChanged(player, old, current);
   }
 
-  private void NotifyChanged(IPlayer player, ItemStack old, ItemStack current) {
+  static private void NotifyChanged(IPlayer player, ItemStack old,
+                                    ItemStack current) {
     if (old != null) {
       foreach (CollectibleBehavior behavior in old.Collectible
                    .CollectibleBehaviors) {

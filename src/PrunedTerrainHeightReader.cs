@@ -56,8 +56,8 @@ public static class TerrainCategoryExtensions {
 }
 
 /// <summary>
-/// Reports the height of the terrain as if DiskPruner ran.
-///
+/// <para>Reports the height of the terrain as if DiskPruner ran.</para>
+/// <para>
 /// It roughly follows these steps to determine the terrain height.
 /// 1. Start with the height reported by the source terrain height reader.
 /// 2. Reduce the height as long as the surface block is a Clear or Skip. This
@@ -67,6 +67,7 @@ public static class TerrainCategoryExtensions {
 /// 4. Raise the terrain if there is a block in the Duplicate category below the
 /// surface. This raise fails if a SolidHold block is found below the surface
 /// before a Duplicate, Clear, or Skip block is found.
+/// </para>
 /// </summary>
 public class PrunedTerrainHeightReader : ITerrainHeightReader {
   public readonly ITerrainHeightReader Source;
@@ -239,7 +240,7 @@ public class PrunedTerrainHeightReader : ITerrainHeightReader {
     }
   }
 
-  private void
+  static private void
   CopyBlock(IBlockAccessor accessor, BlockPos pos, BlockPos moveTo,
             Dictionary<BlockPos, TreeAttribute> queuedBlockEntities) {
     CopyBlock(accessor, pos, moveTo, BlockLayersAccess.Solid);
@@ -258,8 +259,8 @@ public class PrunedTerrainHeightReader : ITerrainHeightReader {
     }
   }
 
-  private void CopyBlock(IBlockAccessor accessor, BlockPos pos, BlockPos moveTo,
-                         int layer) {
+  static private void CopyBlock(IBlockAccessor accessor, BlockPos pos,
+                                BlockPos moveTo, int layer) {
     Block source = accessor.GetBlock(pos, layer);
     accessor.SetBlock(source.Id, moveTo, layer);
   }

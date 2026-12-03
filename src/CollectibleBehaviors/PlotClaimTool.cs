@@ -14,13 +14,12 @@ namespace Haven.CollectibleBehaviors;
 /// Sets the animalSeekingRange stat to a negative value while the entity is in
 /// a haven safe zone.
 /// </summary>
-public class PlotClaimTool : CollectibleBehavior, IHotbarSelectedListener {
+public class PlotClaimTool(CollectibleObject collObj) : CollectibleBehavior
+(collObj), IHotbarSelectedListener {
   private ICoreAPI _api;
   private long _listenerId = -1;
-  private static readonly int HighlightSlotId = 24;
+  private const int HighlightSlotId = 24;
   private PlotSelection _highlighted = null;
-
-  public PlotClaimTool(CollectibleObject collObj) : base(collObj) {}
 
   public override void OnLoaded(ICoreAPI api) {
     base.OnLoaded(api);
@@ -86,12 +85,10 @@ public class PlotClaimTool : CollectibleBehavior, IHotbarSelectedListener {
     }
   }
 
-  public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity,
-                                           BlockSelection blockSel,
-                                           EntitySelection entitySel,
-                                           bool firstEvent,
-                                           ref EnumHandHandling handHandling,
-                                           ref EnumHandling handling) {
+  public override void OnHeldInteractStart(
+      ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel,
+      EntitySelection entitySel, bool firstEvent,
+      ref EnumHandHandling handHandling, ref EnumHandling handling) {
     if (byEntity is not EntityPlayer playerEntity) {
       return;
     }

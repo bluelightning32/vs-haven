@@ -47,6 +47,7 @@ public class Delegate : BlockGeneric {
   }
 
   /// <summary>
+  /// <para>
   /// Forward OnGettingBroken to any block behaviors that implement
   /// IGettingBrokenBehavior. The behaviors can skip the default
   /// Block.OnGettingBroken by setting handled to PreventSubsequent or
@@ -54,8 +55,8 @@ public class Delegate : BlockGeneric {
   /// behaviors leave it as PassThrough), then Block.OnGettingBroken will still
   /// get called, but the remaining resistance will be used from the behavior
   /// instead of the block.
-  ///
-  /// This only runs on the client side.
+  /// </para>
+  /// <para>This only runs on the client side.</para>
   /// </summary>
   /// <param name="player">The player that is breaking the block</param>
   /// <param name="blockSel">the block they are breaking</param>

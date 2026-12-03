@@ -54,21 +54,26 @@ public class SchematicData {
   [JsonProperty]
   public int OffsetY = 0;
   /// <summary>
+  /// <para>
   /// Manually specified terrain probe points. These are used to ensure that
   /// the terrain where the structure is placed is sufficently flat.
-  ///
+  /// </para>
+  /// <para>
   /// If this is null, then probes are automatically selected. The automatically
   /// selected probes will be on the perimeter of the object. This perimeter
   /// only counts blocks at the y=0 level (after OffsetY is applied) and below.
-  ///
+  /// </para>
+  /// <para>
   /// YMin is set to min(-1, OffsetY-1). So when yoffset=0, the terrain must be
   /// at least 1 block below where the structure will be placed. When
   /// yoffset=-1, the terrain must be at least 1 block below the surface level.
-  ///
+  /// </para>
+  /// <para>
   /// YMax is set to one plus the y coordinate of the highest block in that
   /// contiguous column (starting at y=0 after OffsetY is applied) of the
   /// structure, or max(0, OffsetY) if there is no block at y=0.
-  ///
+  /// </para>
+  /// <para>
   /// Example. D is dirt. * are blocks from the schematic.
   /// <pre>
   ///   Y
@@ -82,6 +87,7 @@ public class SchematicData {
   ///     | \----- YMin=-3, YMax=0
   ///      \------ YMin=-3, YMax=0
   /// </pre>
+  /// </para>
   /// </summary>
   [JsonProperty]
   public TerrainProbe[] Probes = null;

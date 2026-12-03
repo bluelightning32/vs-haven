@@ -39,7 +39,7 @@ public struct TerrainStats {
 }
 
 [ProtoContract]
-public class ChunkColumnSurvey {
+public sealed class ChunkColumnSurvey {
   [ProtoMember(1)]
   private TerrainStats _stats = new();
   public TerrainStats Stats {
@@ -174,10 +174,6 @@ public class ChunkColumnSurvey {
   /// Calculates the chunk roughness if the neighbor data was not available when
   /// the survey was first created.
   /// </summary>
-  /// <param name="accessor"></param>
-  /// <param name="reader"></param>
-  /// <param name="chunkX"></param>
-  /// <param name="chunkZ"></param>
   /// <param name="westNeighbor"></param>
   /// <param name="northNeighbor"></param>
   public void CalculateRoughness(ChunkColumnSurvey westNeighbor,

@@ -17,7 +17,8 @@ public interface IChunkLoader {
   /// is loaded. The accessor will internally deduplicate multiple requests for
   /// the same chunk column.
   /// </summary>
-  /// <param name="pos">A block X Z position (not chunk index)</param>
+  /// <param name="blockX">A block X position (not chunk index)</param>
+  /// <param name="blockZ">A block Z position (not chunk index)</param>
   void LoadChunkColumnByBlockXZ(int blockX, int blockZ) {
     LoadChunkColumn(blockX / GlobalConstants.ChunkSize,
                     blockZ / GlobalConstants.ChunkSize);
@@ -97,7 +98,7 @@ public class ChunkLoader : IChunkLoader {
       IWorldChunk chunk = _accessor.GetChunk(c.X, c.Y, c.Z);
       if (chunk != null) {
         loaded.Add(chunk);
-        _requestedChunks.Remove(c, out bool unused);
+        _requestedChunks.Remove(c, out bool _);
       }
     }
     if (loaded.Count > 0) {

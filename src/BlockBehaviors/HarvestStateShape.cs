@@ -46,13 +46,16 @@ public class HarvestStateShape {
   public string TexturesAttribute = null;
 
   /// <summary>
+  /// <para>
   /// By default the textures default domain is the domain of the block.
   /// However, this field can be used to override the default domain. This is
   /// used in fruitingbush to point the textures to the "game" domain instead of
   /// "haven".
-  ///
+  /// </para>
+  /// <para>
   /// This field is only used with TexturesAttribute. It has no effect when
   /// Textures is used.
+  /// </para>
   /// </summary>
   [JsonProperty]
   public string TexturesDefaultDomain = null;
@@ -104,7 +107,7 @@ public class HarvestStateShape {
   public Dictionary<string, CompositeTexture>
   ResolveTextureOverrides(IAssetManager assetManager, ILogger logger,
                           Block block) {
-    Dictionary<string, CompositeTexture> textures = null;
+    Dictionary<string, CompositeTexture> textures;
     if (Textures != null) {
       textures = Textures;
     } else if (TexturesAttribute != null) {
@@ -226,7 +229,6 @@ public class HarvestStateShape {
   public bool Render(ITerrainMeshPool mesher,
                      ITesselatorAPI tessThreadTesselator, Block block,
                      BlockPos pos) {
-
     if (_meshes == null || _meshes.Length == 0) {
       return false;
     }
@@ -238,20 +240,14 @@ public class HarvestStateShape {
   }
 }
 
-public class OverlayTextureSource : ITexPositionSource {
-  private readonly ICoreClientAPI _capi;
-  private readonly AssetLocation _blockCode;
-  private readonly Dictionary<string, CompositeTexture> _overlay;
-  private readonly ITexPositionSource _def;
-
-  public OverlayTextureSource(ICoreClientAPI capi, AssetLocation blockCode,
-                              Dictionary<string, CompositeTexture> overlay,
-                              ITexPositionSource def) {
-    _capi = capi;
-    _blockCode = blockCode;
-    _overlay = overlay;
-    _def = def;
-  }
+public class OverlayTextureSource(ICoreClientAPI capi, AssetLocation blockCode,
+                                  Dictionary<string, CompositeTexture> overlay,
+                                  ITexPositionSource def)
+    : ITexPositionSource {
+  private readonly ICoreClientAPI _capi = capi;
+  private readonly AssetLocation _blockCode = blockCode;
+  private readonly Dictionary<string, CompositeTexture> _overlay = overlay;
+  private readonly ITexPositionSource _def = def;
 
   public TextureAtlasPosition this[string textureCode] {
     get {

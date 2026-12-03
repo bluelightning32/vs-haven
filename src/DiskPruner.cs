@@ -156,10 +156,6 @@ public class DiskPruner : IWorldGenerator {
     return Generate(accessor);
   }
 
-  private TerrainCategory GetCategory(int blockId) {
-    return _pruneConfig.GetCategory(blockId);
-  }
-
   public bool Commit(IBlockAccessor accessor) {
     List<BlockPos> finished = [];
     foreach ((BlockPos pos, TreeAttribute tree) in _queuedBlockEntities) {
@@ -179,9 +175,9 @@ public class DiskPruner : IWorldGenerator {
   /// deserialized.
   /// </summary>
   /// <param name="worldForResolve"></param>
-  /// <param name="reader"></param>
+  /// <param name="loader"></param>
   /// <param name="terrain"></param>
-  /// <param name="blocks"></param>
+  /// <param name="pruneConfig"></param>
   public void Restore(IWorldAccessor worldForResolve, IChunkLoader loader,
                       TerrainSurvey terrain,
                       PrunedTerrainHeightReader pruneConfig) {

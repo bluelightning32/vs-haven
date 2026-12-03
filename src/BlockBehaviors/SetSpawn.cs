@@ -6,7 +6,8 @@ using Vintagestory.GameContent;
 
 namespace Haven.BlockBehaviors;
 
-public class SetSpawn : BlockBehavior {
+public class SetSpawn(Block block) : BlockBehavior
+(block) {
   /// <summary>
   /// Every player that is using one of these blocks anywhere gets a fake gear.
   /// The fake gear is responsible for the particles and setting spawn behavior.
@@ -18,14 +19,11 @@ public class SetSpawn : BlockBehavior {
   private readonly Dictionary<IPlayer, DummySlot> _active = [];
   ICoreAPI _api = null;
 
-  public SetSpawn(Block block) : base(block) {}
-
   public override void OnLoaded(ICoreAPI api) { _api = api; }
 
-  public override bool OnBlockInteractStart(IWorldAccessor world,
-                                            IPlayer byPlayer,
-                                            BlockSelection blockSel,
-                                            ref EnumHandling handling) {
+  public override bool OnBlockInteractStart(
+      IWorldAccessor world, IPlayer byPlayer, BlockSelection blockSel,
+      ref EnumHandling handling) {
     if (world.Api.Side == EnumAppSide.Server) {
       HavenSystem.Logger.Audit("SetSpawn block interaction start at {0} by {1}",
                                blockSel?.Position, byPlayer?.PlayerName);
@@ -49,9 +47,9 @@ public class SetSpawn : BlockBehavior {
     return base.OnBlockInteractStart(world, byPlayer, blockSel, ref handling);
   }
 
-  public override bool
-  OnBlockInteractStep(float secondsUsed, IWorldAccessor world, IPlayer byPlayer,
-                      BlockSelection blockSel, ref EnumHandling handling) {
+  public override bool OnBlockInteractStep(
+      float secondsUsed, IWorldAccessor world, IPlayer byPlayer,
+      BlockSelection blockSel, ref EnumHandling handling) {
     DummySlot gear = GetGear(byPlayer);
     if (gear == null) {
       return base.OnBlockInteractStep(secondsUsed, world, byPlayer, blockSel,
@@ -84,11 +82,11 @@ public class SetSpawn : BlockBehavior {
     return result;
   }
 
-  public override void
-  OnBlockInteractStop(float secondsUsed, IWorldAccessor world, IPlayer byPlayer,
-                      BlockSelection blockSel, ref EnumHandling handling) {
+  public override void OnBlockInteractStop(
+      float secondsUsed, IWorldAccessor world, IPlayer byPlayer,
+      BlockSelection blockSel, ref EnumHandling handling) {
     DummySlot gear = GetGear(byPlayer);
-    if (gear == null || gear.Empty) {
+    if (gear?.Empty is not false) {
       base.OnBlockInteractStop(secondsUsed, world, byPlayer, blockSel,
                                ref handling);
       return;
@@ -99,11 +97,9 @@ public class SetSpawn : BlockBehavior {
     handling = EnumHandling.PreventDefault;
   }
 
-  public override bool OnBlockInteractCancel(float secondsUsed,
-                                             IWorldAccessor world,
-                                             IPlayer byPlayer,
-                                             BlockSelection blockSel,
-                                             ref EnumHandling handling) {
+  public override bool OnBlockInteractCancel(
+      float secondsUsed, IWorldAccessor world, IPlayer byPlayer,
+      BlockSelection blockSel, ref EnumHandling handling) {
     DummySlot gear = GetGear(byPlayer);
     if (gear == null) {
       return base.OnBlockInteractCancel(secondsUsed, world, byPlayer, blockSel,

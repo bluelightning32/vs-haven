@@ -50,26 +50,28 @@ public interface ISchematicPlacerSupervisor {
 public class SchematicPlacer : IWorldGenerator {
   [ProtoMember(1)]
   public readonly OffsetBlockSchematic Schematic;
+
   /// <summary>
+  /// <para>
   /// Initially this is the proposed offset. It is the location to place the
   /// northwest bottom corner of the schematic. This does not include the effect
   /// of OffsetY. For example, if OffsetY=-1, then the schematic may place a
   /// block below the location at Offset.
-  ///
+  /// </para>
+  /// <para>
   /// The placer searches for a good location near this. After a good location
   /// is found, this is updated to the final location.
+  /// </para>
   /// </summary>
-  [ProtoMember(2)]
-  private BlockPos _offset;
-
+  [field:ProtoMember(2)]
   public BlockPos Offset {
-    get { return _offset; }
+  get;
     set {
       if (IsOffsetFinal) {
         throw new InvalidOperationException(
             "The offset cannot be changed after it is finalized.");
       }
-      _offset = value;
+      field = value;
     }
   }
   [ProtoMember(3)]

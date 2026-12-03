@@ -7,10 +7,8 @@ using Vintagestory.API.Util;
 
 namespace Haven;
 
-public class ListAdapter<X> : IReadOnlyList<X> {
-  private readonly IList<X> _list;
-
-  public ListAdapter(IList<X> list) { _list = list; }
+public class ListAdapter<X>(IList<X> list) : IReadOnlyList<X> {
+  private readonly IList<X> _list = list;
 
   public X this[int index] => _list[index];
 
@@ -24,21 +22,17 @@ public class ListAdapter<X> : IReadOnlyList<X> {
 /// <summary>
 /// Accelerates wildcard searches.
 /// </summary>
-public class MatchResolver {
-  private Dictionary<string, List<Item>> _itemVariantsByPrefix;
-  private Dictionary<string, List<Block>> _blockVariantsByPrefix;
-  public readonly IWorldAccessor Resolver;
-  private IReadOnlyList<Item> _allItems = null;
-  private IReadOnlyList<Block> _allBlocks = null;
-  public readonly ILogger Logger;
+public class MatchResolver(IWorldAccessor resolver, ILogger logger) {
+  public readonly IWorldAccessor Resolver = resolver;
+  public readonly ILogger Logger = logger;
 
   // An dictionary of all item variants, indexed by the first part of their code
   // (everything up to the first '-'). Only items that have a '-' in their code
   // are included in the dictionary.
-  private IReadOnlyDictionary<string, List<Item>> ItemVariantsByPrefix {
+  private Dictionary<string, List<Item>> ItemVariantsByPrefix {
     get {
-      if (_itemVariantsByPrefix == null) {
-        _itemVariantsByPrefix = [];
+      if (field == null) {
+        field = [];
         foreach (Item item in Resolver.Items) {
           if (item.Code == null) {
             // ServerSystemBlockSimulation loads the items list with 4000
@@ -48,46 +42,45 @@ public class MatchResolver {
           int variantStart = item.Code.Path.IndexOf('-');
           if (variantStart != -1) {
             string first = item.Code.Path[..variantStart];
-            if (!_itemVariantsByPrefix.TryGetValue(first,
-                                                   out List<Item> items)) {
+            if (!field.TryGetValue(first, out List<Item> items)) {
               items = [];
-              _itemVariantsByPrefix.Add(first, items);
+              field.Add(first, items);
             }
             items.Add(item);
           }
         }
       }
-      return _itemVariantsByPrefix;
+      return field;
     }
   }
 
   public IReadOnlyList<Item> AllItems {
     get {
-      if (_allItems == null) {
-        _allItems = Resolver.Items as IReadOnlyList<Item>;
-        _allItems ??= new ListAdapter<Item>(Resolver.Items);
+      if (field == null) {
+        field = Resolver.Items as IReadOnlyList<Item>;
+        field ??= new ListAdapter<Item>(Resolver.Items);
       }
-      return _allItems;
+      return field;
     }
-  }
+  } = null;
 
   public IReadOnlyList<Block> AllBlocks {
     get {
-      if (_allBlocks == null) {
-        _allBlocks = Resolver.Blocks as IReadOnlyList<Block>;
-        _allBlocks ??= new ListAdapter<Block>(Resolver.Blocks);
+      if (field == null) {
+        field = Resolver.Blocks as IReadOnlyList<Block>;
+        field ??= new ListAdapter<Block>(Resolver.Blocks);
       }
-      return _allBlocks;
+      return field;
     }
-  }
+  } = null;
 
   // An dictionary of all block variants, indexed by the first part of their
   // code (everything up to the first '-'). Only items that have a '-' in their
   // code are included in the dictionary.
-  private IReadOnlyDictionary<string, List<Block>> BlockVariantsByPrefix {
+  private Dictionary<string, List<Block>> BlockVariantsByPrefix {
     get {
-      if (_blockVariantsByPrefix == null) {
-        _blockVariantsByPrefix = [];
+      if (field == null) {
+        field = [];
         foreach (Block block in Resolver.Blocks) {
           if (block.Code == null) {
             // Skip unknown blocks (the question mark blocks from deleting mods
@@ -97,22 +90,16 @@ public class MatchResolver {
           int variantStart = block.Code.Path.IndexOf('-');
           if (variantStart != -1) {
             string first = block.Code.Path[..variantStart];
-            if (!_blockVariantsByPrefix.TryGetValue(first,
-                                                    out List<Block> blocks)) {
+            if (!field.TryGetValue(first, out List<Block> blocks)) {
               blocks = [];
-              _blockVariantsByPrefix.Add(first, blocks);
+              field.Add(first, blocks);
             }
             blocks.Add(block);
           }
         }
       }
-      return _blockVariantsByPrefix;
+      return field;
     }
-  }
-
-  public MatchResolver(IWorldAccessor resolver, ILogger logger) {
-    Resolver = resolver;
-    Logger = logger;
   }
 
   private static IReadOnlyList<X> GetMatchingCollectibles<X>(
@@ -168,16 +155,16 @@ public class MatchResolver {
   GetMatchingItemsWithoutWildcard(AssetLocation code) {
     Item item = Resolver.GetItem(code);
     if (item == null) {
-      return Array.Empty<Item>();
+      return [];
     } else {
-      return new Item[] { item };
+      return [item];
     }
   }
 
   private IReadOnlyList<Item>
   AcceleratedGetMatchingItems(string firstPart, AssetLocation wildcard) {
     if (!ItemVariantsByPrefix.TryGetValue(firstPart, out List<Item> search)) {
-      return Array.Empty<Item>();
+      return [];
     }
     List<Item> result = [];
     foreach (Item item in search) {
@@ -198,16 +185,16 @@ public class MatchResolver {
   GetMatchingBlocksWithoutWildcard(AssetLocation code) {
     Block block = Resolver.GetBlock(code);
     if (block == null) {
-      return Array.Empty<Block>();
+      return [];
     } else {
-      return new Block[] { block };
+      return [block];
     }
   }
 
   private IReadOnlyList<Block>
   AcceleratedGetMatchingBlocks(string firstPart, AssetLocation wildcard) {
     if (!BlockVariantsByPrefix.TryGetValue(firstPart, out List<Block> search)) {
-      return Array.Empty<Block>();
+      return [];
     }
     List<Block> result = [];
     foreach (Block block in search) {

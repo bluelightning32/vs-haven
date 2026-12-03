@@ -68,14 +68,10 @@ public interface ITerrainHeightReader {
       GetHeightsAndSolid(IBlockAccessor accessor, int chunkX, int chunkZ);
 }
 
-public class TerrainHeightReader : ITerrainHeightReader {
-  private readonly IChunkLoader _loader;
-  private readonly bool _useWorldGenHeight = true;
-
-  public TerrainHeightReader(IChunkLoader loader, bool useWorldGenHeight) {
-    _loader = loader;
-    _useWorldGenHeight = useWorldGenHeight;
-  }
+public class TerrainHeightReader(IChunkLoader loader, bool useWorldGenHeight)
+    : ITerrainHeightReader {
+  private readonly IChunkLoader _loader = loader;
+  private readonly bool _useWorldGenHeight = useWorldGenHeight;
 
   ushort[] GetHeights(IBlockAccessor accessor, int chunkX, int chunkZ) {
     IMapChunk chunk = accessor.GetMapChunk(chunkX, chunkZ);

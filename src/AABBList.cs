@@ -12,7 +12,7 @@ namespace Haven;
 /// stored with an adjacent aligned bounding box.
 /// </summary>
 public class AABBList {
-  public List<Cuboidi> Regions { get; private set; }
+  public List<Cuboidi> Regions { get; }
   /// <summary>
   /// The tightest upper bound on the Y coordinates of the region.
   /// </summary>
@@ -125,7 +125,7 @@ public class AABBList {
   public bool Contains(Cuboidi with, Vec3i withOffset) {
     List<Cuboidi> remaining = [with.OffsetCopy(withOffset)];
     while (remaining.Count > 0) {
-      Cuboidi check = remaining.Last();
+      Cuboidi check = remaining[^1];
       remaining.RemoveAt(remaining.Count - 1);
       bool intersected = false;
       foreach (Cuboidi region in Regions) {
@@ -259,7 +259,7 @@ public class AABBList {
       if (withCube == null) {
         return distance == 0.0;
       }
-      distance += 1;
+      distance++;
       withOffset.X = (int)(initialOffset.X + direction.X * distance);
       withOffset.Y = (int)(initialOffset.Y + direction.Y * distance);
       withOffset.Z = (int)(initialOffset.Z + direction.Z * distance);
@@ -269,7 +269,7 @@ public class AABBList {
           break;
         }
         do {
-          distance += 1;
+          distance++;
           withOffset.X = (int)(initialOffset.X + direction.X * distance);
           withOffset.Y = (int)(initialOffset.Y + direction.Y * distance);
           withOffset.Z = (int)(initialOffset.Z + direction.Z * distance);

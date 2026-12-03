@@ -161,9 +161,7 @@ public class HavenGenerator : IWorldGenerator, ISchematicPlacerSupervisor {
     _havenUpdate = havenUpdate;
     Terrain.Restore(reader);
     _centerLocator.Restore(logger, Terrain);
-    if (_pruneResourceZone != null) {
-      _pruneResourceZone.Restore(worldForResolve, Loader, Terrain, reader);
-    }
+    _pruneResourceZone?.Restore(worldForResolve, Loader, Terrain, reader);
   }
 
   public HavenRegionIntersection RegionIntersection {

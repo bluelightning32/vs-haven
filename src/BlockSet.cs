@@ -12,10 +12,11 @@ namespace Haven;
 /// </summary>
 public class BlockSet {
   /// <summary>
+  /// <para>
   /// Include all blocks with a replaceable value at or above this. They are
   /// included at priority 0.
-  ///
-  /// When merging BlockSets, the lower value wins.
+  /// </para>
+  /// <para>When merging BlockSets, the lower value wins.</para>
   /// </summary>
   [JsonProperty]
   public int IncludeReplaceable = int.MaxValue;
@@ -27,12 +28,15 @@ public class BlockSet {
   [JsonProperty]
   public Dictionary<AssetLocation, int> Include = [];
   /// <summary>
+  /// <para>
   /// Blocks to exclude in the set. Due to a bug in the VS json parser, the
   /// default domain is always "game", regardless of what default domain the
   /// json parser is instantiated with.
-  ///
+  /// </para>
+  /// <para>
   /// If a block is included and excluded at the same integer priority, then the
   /// exclusion has priority.
+  /// </para>
   /// </summary>
   [JsonProperty]
   public Dictionary<AssetLocation, int> Exclude = [];

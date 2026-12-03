@@ -3,19 +3,23 @@ using System;
 namespace Haven;
 
 /// <summary>
+/// <para>
 /// Performs a linear regression on the terrain height. The linear regression
 /// produces the constants c1, c2, and c3, such that the following formula
 /// approximates the height of the terrain:
 ///   y = c1 + c2*x + c3*z
-///
+/// </para>
+/// <para>
 /// The linear regression tries to minimize the error of the block locations it
 /// was trained on. It can also return the R^2 value to describe how well the
 /// linear regression fits the data. The R^2 value is between 0 and 1, with 1
 /// meaning the model perfectly fits the data.
-///
+/// </para>
+/// <para>
 /// The class can handle at least 10,000 samples with X and Z coords up to the
 /// game max of 67108864. However, the samples should not be more than 1,000,000
 /// apart, or rounding errors may occur.
+/// </para>
 /// </summary>
 public class TerrainHeightLinReg {
   // With a linear regression, each sample has an observed value and predictor
