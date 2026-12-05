@@ -131,12 +131,22 @@ static class ServerApiWithAssets {
         "SaveGameData", BindingFlags.Instance | BindingFlags.NonPublic);
     saveGameDataField.SetValue(server, saveGame);
 
+    // AppDomain.CurrentDomain.BaseDirectory points to something like
+    // "source/test/bin/Debug/net10.0". The mod loader expects mods to either be
+    // in zip files or subdirectories with a modinfo.json. The project mod DLL
+    // and modinfo.json were copied to the net10.0 directory. Adding its parent
+    // directory to the search path causes ModLoader.LoadModInfos to view
+    // net10.0 as the mod's subdirectory and load the project DLL from there.
     string testModDir =
         Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..");
 
-    // The mod loader is hardcoded to load libraries from
-    // AppDomain.CurrentDomain.BaseDirectory. The only way to change that
-    // property in .net 7 is to set the following variable.
+    // The ModLoader constructor calls the ModCompilationContext constructor.
+    // That constructor loads some VS DLLs. It loads them from
+    // GamePaths.Binaries, which is hardcoded to
+    // AppDomain.CurrentDomain.BaseDirectory, expecting that to be the
+    // VS installation directory. AppDomain.CurrentDomain.BaseDirectory can be
+    // set with `AppDomain.CurrentDomain.SetData` or `AppContext.SetData`.
+    // `AppContext.SetData` is preferred because it was introduced later.
     AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", vsPath);
     ModLoader loader = new(api, [testModDir], server.progArgs.TraceLog);
     // Reset the AppDomain.CurrentDomain.BaseDirectory.
