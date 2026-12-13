@@ -1,5 +1,3 @@
-using Haven.Test.Util;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
@@ -15,7 +13,7 @@ public class OffsetBlockSchematic {
     AssetLocation location = AssetLocation.Create(name, "haven");
     location.WithPathPrefixOnce("worldgen/haven/structures/")
         .WithPathAppendixOnce(".json");
-    return Framework.Server.AssetManager.Get<Real.Structure>(location);
+    return Framework.Server.Server.AssetManager.Get<Real.Structure>(location);
   }
 
   public static Real.OffsetBlockSchematic
@@ -43,7 +41,7 @@ public class OffsetBlockSchematic {
       }
     }
     BlockSchematic schematic =
-        new(Framework.Server, new BlockPos(100, 100, 100),
+        new(Framework.Server.Server, new BlockPos(100, 100, 100),
             new BlockPos(100 + sx, 100 + sy, 100 + sz), false);
     string s = JsonUtil.ToString(schematic);
     Real.OffsetBlockSchematic result =
@@ -104,7 +102,7 @@ public class OffsetBlockSchematic {
       }
     }
     BlockSchematic schematic =
-        new(Framework.Server, new BlockPos(100, 100, 100),
+        new(Framework.Server.Server, new BlockPos(100, 100, 100),
             new BlockPos(101 + 2 * radius, 100 + spindleHeight + topHeight,
                          101 + 2 * radius),
             false);

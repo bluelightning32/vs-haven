@@ -51,7 +51,6 @@
     unit tests. -->
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 
-    <PackageReference Include="Mono.Cecil" />
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="Moq" />
@@ -67,29 +66,13 @@
     <Reference Include="VintagestoryLib">
       <HintPath>$(VINTAGE_STORY)/VintagestoryLib.dll</HintPath>
     </Reference>
-    <Reference Include="VSSurvivalMod">
-      <HintPath>$(VINTAGE_STORY)/Mods/VSSurvivalMod.dll</HintPath>
-    </Reference>
-    <Reference Include="VSEssentials">
-      <HintPath>$(VINTAGE_STORY)/Mods/VSEssentials.dll</HintPath>
-    </Reference>
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../src/haven.csproj">
-      <Targets>Build</Targets>
-    </ProjectReference>
+    <ProjectReference Include="../src/haven.csproj" />
+    <ProjectReference Include="../storytest/src/storytest.csproj" />
     <ResourcesPath Include="../resources" />
   </ItemGroup>
-
-  <!--
-  Write the location of the resources source directory to the output directory.
-  The test will use this to find and validate the json files in the resources
-  directory.
-  -->
-  <Target Name="resourcespath" BeforeTargets="VSTest" Inputs="../resources/" Outputs="$(OutputPath)resourcespath.txt">
-    <WriteLinesToFile File="$(OutputPath)resourcespath.txt" Lines="&quot;%(ResourcesPath.FullPath)&quot;" Overwrite="true" Encoding="Unicode" />
-  </Target>
 
   <!-- Copy the modinfo.json file to the output directory so that the haven
        mod can be loaded from the test output directory. -->

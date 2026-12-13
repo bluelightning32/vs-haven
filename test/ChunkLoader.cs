@@ -1,8 +1,7 @@
-using Haven.Test.Util;
+using Delightful.StoryTest;
 
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
-using Vintagestory.Server;
 
 using Real = Haven;
 
@@ -10,7 +9,7 @@ namespace Haven.Test;
 
 [TestClass]
 public class ChunkLoader {
-  private readonly ServerMain _server;
+  private readonly TestServer _server;
   public ChunkLoader() { _server = Framework.Server; }
 
   [TestMethod]
@@ -34,7 +33,7 @@ public class ChunkLoader {
         new(sapi.Event, sapi.WorldManager, sapi.World.BlockAccessor, Callback);
     loader.LoadChunk(0, 0, 0);
 
-    _server.ProcessMainThreadTasks();
+    _server.Server.ProcessMainThreadTasks();
 
     Assert.AreEqual(1, callbackCalled);
     Assert.AreSequenceEqual(
@@ -69,7 +68,7 @@ public class ChunkLoader {
     loader.LoadChunk(0, 0, 0);
     loader.LoadChunk(1, 0, 0);
 
-    _server.ProcessMainThreadTasks();
+    _server.Server.ProcessMainThreadTasks();
 
     Assert.AreEqual(1, callbackCalled);
     Assert.AreSequenceEqual(

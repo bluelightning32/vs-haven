@@ -11,7 +11,7 @@ public class Structure {
     AssetLocation location = AssetLocation.Create(name, "haven");
     location.WithPathPrefixOnce("worldgen/haven/structures/")
         .WithPathAppendixOnce(".json");
-    return Framework.Server.AssetManager.Get<Real.Structure>(location);
+    return Framework.Server.Server.AssetManager.Get<Real.Structure>(location);
   }
 
   [TestMethod]

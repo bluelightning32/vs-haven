@@ -13,14 +13,14 @@ public class MatchResolver {
 
   public MatchResolver() {
     _mock.Setup(x => x.GetItem(It.IsAny<AssetLocation>()))
-        .Returns<AssetLocation>(Framework.Server.GetItem);
+        .Returns<AssetLocation>(Framework.Server.Server.GetItem);
     _mock.Setup(x => x.SearchItems(It.IsAny<AssetLocation>()))
-        .Returns<AssetLocation>(Framework.Server.SearchItems);
+        .Returns<AssetLocation>(Framework.Server.Server.SearchItems);
     _mock.SetupGet(x => x.Items).Returns(Framework.Server.World.Items);
     _mock.Setup(x => x.GetBlock(It.IsAny<AssetLocation>()))
-        .Returns<AssetLocation>(Framework.Server.GetBlock);
+        .Returns<AssetLocation>(Framework.Server.Server.GetBlock);
     _mock.Setup(x => x.SearchBlocks(It.IsAny<AssetLocation>()))
-        .Returns<AssetLocation>(Framework.Server.SearchBlocks);
+        .Returns<AssetLocation>(Framework.Server.Server.SearchBlocks);
     _mock.SetupGet(x => x.Blocks).Returns(Framework.Server.World.Blocks);
 
     _resolver = new(_mock.Object, Framework.Server.Api.Logger);

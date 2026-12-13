@@ -23,7 +23,7 @@ public class MockSchematicPlacerSupervisor : ISchematicPlacerSupervisor {
                      LocationResult> TryFinalizeLocationMock = null;
 
   public MockSchematicPlacerSupervisor() {
-    WorldForResolve = Framework.Server;
+    WorldForResolve = Framework.World;
     Loader = FakeLoader;
     Terrain = new(FakeTerrain);
   }

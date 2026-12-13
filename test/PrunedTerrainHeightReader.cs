@@ -1,10 +1,9 @@
-using Haven.Test.Util;
+using Delightful.StoryTest;
 
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
-using Vintagestory.Server;
 
 using Real = Haven;
 
@@ -12,7 +11,7 @@ namespace Haven.Test;
 
 [TestClass]
 public class PrunedTerrainHeightReader {
-  private static ServerMain s_server;
+  private static TestServer s_server;
   private static Real.MatchResolver s_resolver;
 
   [ClassInitialize()]

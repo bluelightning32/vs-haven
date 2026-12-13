@@ -1,9 +1,8 @@
-using Haven.Test.Util;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
-using Vintagestory.Server;
+
+using Delightful.StoryTest;
 
 namespace Haven.Test;
 
@@ -12,10 +11,9 @@ public class Framework {
   // This property is set by the test framework:
   // https://learn.microsoft.com/en-us/visualstudio/test/how-to-create-a-data-driven-unit-test?view=vs-2022#add-a-testcontext-to-the-test-class
   public TestContext TestContext { get; set; } = null!;
-  public static ServerMain Server { get; private set; } = null;
-  public static ServerCoreAPI Api {
-    get { return (ServerCoreAPI)Server.Api; }
-  }
+  public static TestServer Server { get; private set; } = null;
+  public static ICoreServerAPI Api => Server.Api;
+  public static IWorldAccessor World => Server.World;
 
   /// <summary>
   /// For performance reasons, all of the unit tests share the same game world
@@ -31,15 +29,14 @@ public class Framework {
 
   [AssemblyInitialize()]
   public static void AssemblyInitialize(TestContext _) {
-    Dictionary<AssetCategory, HashSet<string>> allow =
-        new() { [AssetCategory.itemtypes] = ["fruit.json"],
-                [AssetCategory.blocktypes] =
-                    [
-                      "egg.json", "rock.json", "tallgrass.json", "water.json",
-                      "soil.json", "meta.json", "planks.json"
-                    ],
-                [AssetCategory.recipes] = [] };
-    Server = ServerApiWithAssets.Create(allow);
+    ServerOptions options = new() {
+      AllowedItemFiles = ["fruit.json"],
+      AllowedBlockFiles = [
+                        "egg.json", "rock.json", "tallgrass.json", "water.json",
+                        "soil.json", "meta.json", "planks.json"
+                      ]
+    };
+    Server = new(options);
   }
 
   [AssemblyCleanup()]
@@ -71,7 +68,10 @@ public class Framework {
   }
 
   [TestMethod]
-  public void WorldMap() { Assert.IsNotNull(Server.WorldMap); }
+  public void WorldMap() {
+    Assert.IsNotNull(Server.Server.WorldMap);
+    Assert.IsNotNull(Server.Server.WorldMap.All);
+  }
 
   [TestMethod]
   public void LoadChunk() {
@@ -126,7 +126,7 @@ public class Framework {
     BlockPos pos = new(1, 1, 1);
     ICoreServerAPI sapi = (ICoreServerAPI)Server.Api;
     sapi.WorldManager.LoadChunkColumnPriority(
-        pos.X / Server.WorldMap.ChunkSize, pos.Y / Server.WorldMap.ChunkSize);
+        pos.X / Server.Server.WorldMap.ChunkSize, pos.Y / Server.Server.WorldMap.ChunkSize);
     Server.LoadChunksInline();
     Block block = Server.World.BlockAccessor.GetBlock(pos);
     Assert.IsNotNull(block);

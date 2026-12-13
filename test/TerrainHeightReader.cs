@@ -1,5 +1,3 @@
-using Haven.Test.Util;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
@@ -12,7 +10,7 @@ namespace Haven.Test;
 [TestClass]
 public class TerrainHeightReader {
   private readonly ServerMain _server;
-  public TerrainHeightReader() { _server = Framework.Server; }
+  public TerrainHeightReader() { _server = Framework.Server.Server; }
 
   [TestMethod]
   public void RequestUnloadedChunk() {
@@ -39,7 +37,7 @@ public class TerrainHeightReader {
 
     // Ensure the chunk is loaded.
     sapi.WorldManager.LoadChunkColumnPriority(0, 0);
-    _server.LoadChunksInline();
+    Framework.Server.LoadChunksInline();
     IServerMapChunk chunk = sapi.WorldManager.GetMapChunk(0, 0);
     Assert.IsNotNull(chunk);
 

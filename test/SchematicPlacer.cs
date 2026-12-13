@@ -1,5 +1,3 @@
-using Haven.Test.Util;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
@@ -28,7 +26,7 @@ public class SchematicPlacer {
     Real.SchematicPlacer placer =
         CreateGraniteBox(1, 1, 1, 0, new BlockPos(0, 1, 0), supervisor);
     IBulkBlockAccessor accessor =
-        Framework.Server.GetBlockAccessorBulkUpdate(false, false);
+        Framework.Server.Server.GetBlockAccessorBulkUpdate(false, false);
 
     // Mark the chunk as loaded.
     Framework.Api.WorldManager.LoadChunkColumnPriority(0, 0);
@@ -47,7 +45,7 @@ public class SchematicPlacer {
     Real.SchematicPlacer placer =
         CreateGraniteBox(1, 3, 1, -2, new BlockPos(0, 4, 0), supervisor);
     IBulkBlockAccessor accessor =
-        Framework.Server.GetBlockAccessorBulkUpdate(false, false);
+        Framework.Server.Server.GetBlockAccessorBulkUpdate(false, false);
 
     // Mark the chunk as loaded.
     Framework.Api.WorldManager.LoadChunkColumnPriority(0, 0);
@@ -71,7 +69,7 @@ public class SchematicPlacer {
     Real.SchematicPlacer placer =
         CreateGraniteBox(1, 1, 1, 0, new BlockPos(0, 1, 0), supervisor);
     IBulkBlockAccessor accessor =
-        Framework.Server.GetBlockAccessorBulkUpdate(false, false);
+        Framework.Server.Server.GetBlockAccessorBulkUpdate(false, false);
 
     // Mark the chunk as loaded.
     Framework.Api.WorldManager.LoadChunkColumnPriority(0, 0);
@@ -121,7 +119,7 @@ public class SchematicPlacer {
     Framework.Server.LoadChunksInline();
     supervisor.FakeTerrain.FillChunk(3, 3, 100, 0, 0);
     IBulkBlockAccessor accessor =
-        Framework.Server.GetBlockAccessorBulkUpdate(false, false);
+        Framework.Server.Server.GetBlockAccessorBulkUpdate(false, false);
 
     Assert.IsTrue(placer.Generate(accessor));
     Assert.IsTrue(locationSelected);
@@ -153,7 +151,7 @@ public class SchematicPlacer {
     Framework.Server.LoadChunksInline();
     supervisor.FakeTerrain.FillChunk(3, 3, 100, 0, 0);
     IBulkBlockAccessor accessor =
-        Framework.Server.GetBlockAccessorBulkUpdate(false, false);
+        Framework.Server.Server.GetBlockAccessorBulkUpdate(false, false);
 
     while (!placer.Generate(accessor)) {
     }
@@ -195,7 +193,7 @@ public class SchematicPlacer {
     // location.
     supervisor.FakeTerrain.FillChunk(3, 3, 100, 4, 0);
     IBulkBlockAccessor accessor =
-        Framework.Server.GetBlockAccessorBulkUpdate(false, false);
+        Framework.Server.Server.GetBlockAccessorBulkUpdate(false, false);
     Assert.IsTrue(placer.Generate(accessor));
     Assert.IsTrue(locationSelected);
   }
@@ -228,7 +226,7 @@ public class SchematicPlacer {
     Framework.Server.LoadChunksInline();
     supervisor.FakeTerrain.FillChunk(3, 3, 100, 0, 0);
     IBulkBlockAccessor accessor =
-        Framework.Server.GetBlockAccessorBulkUpdate(false, false);
+        Framework.Server.Server.GetBlockAccessorBulkUpdate(false, false);
 
     Assert.IsTrue(placer.Generate(accessor));
     Assert.AreEqual(2, finalizeLocationCalls);
@@ -240,7 +238,7 @@ public class SchematicPlacer {
     Real.SchematicPlacer placer =
         CreateGraniteBox(1, 1, 1, 0, new BlockPos(0, 1, 0), supervisor);
     IBulkBlockAccessor accessor =
-        Framework.Server.GetBlockAccessorBulkUpdate(false, false);
+        Framework.Server.Server.GetBlockAccessorBulkUpdate(false, false);
 
     // Mark the chunk as loaded.
     Framework.Api.WorldManager.LoadChunkColumnPriority(0, 0);
